@@ -1,4 +1,4 @@
-# Coro PWA (React + Vite + Firebase)
+# LAUDATIO PWA (React + Vite + Firebase)
 
 ## Estructura
 ```
