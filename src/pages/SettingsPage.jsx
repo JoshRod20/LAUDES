@@ -1,5 +1,6 @@
 import Page from "../components/layout/Page";
 import Brand from "../components/ui/Brand";
+import Button from "../components/ui/Button";
 import Segmented from "../components/ui/Segmented";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -10,7 +11,7 @@ import useTheme from "../hooks/useTheme";
 
 const VERSION = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "";
 
-/** Ajustes de la PWA: apariencia, cifrado de acordes, instalación, avisos de Inicio y sesión del coordinador. */
+/** Ajustes de la PWA: apariencia, cifrado de acordes, instalación, avisos de Inicio y acceso del coordinador. */
 export default function SettingsPage() {
   const toast = useToast();
   const { isAdmin, logout } = useAuth();
@@ -104,9 +105,9 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      {isAdmin && (
-        <section className="zone">
-          <h2>Sesión</h2>
+      <section className="zone">
+        <h2>{isAdmin ? "Sesión" : "Coordinador"}</h2>
+        {isAdmin ? (
           <div className="card set">
             <div className="set-tx">
               <b>Cuenta de coordinador</b>
@@ -116,8 +117,24 @@ export default function SettingsPage() {
               Cerrar sesión
             </button>
           </div>
-        </section>
-      )}
+        ) : (
+          <div className="card set">
+            <div className="set-tx">
+              <b>Acceso de coordinador</b>
+              <div className="mu">
+                Inicia sesión para administrar agendas, cantos y avisos.
+              </div>
+            </div>
+            <Button
+              className="sm"
+              to="/coordinador"
+              state={{ from: { pathname: "/ajustes" } }}
+            >
+              Iniciar sesión
+            </Button>
+          </div>
+        )}
+      </section>
 
       <section className="zone">
         <h2>Acerca de</h2>
