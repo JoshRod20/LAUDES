@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Marca LAUDATIO: logo + nombre en encabezado, menú lateral, acceso y Ajustes.
+   ========================================================================== */
+
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  vertical-align: middle;
+}
+.lockup img {
+  display: block;
+  flex: none;
+  width: var(--s, 32px);
+  height: var(--s, 32px);
+  object-fit: contain;
+}
+.lockup .name {
+  font:
+    800 1em Figtree,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.14em;
+}
+
+/* El botón de modo claro/oscuro ya no está en el encabezado (está en Ajustes) */
+header.top h1 {
+  padding-right: 0;
+}
+header.top .lock {
+  right: calc(var(--pad, 18px) - 4px);
+}
+
+/* ---------- Encabezado de Inicio (celular): logo y nombre a la izquierda, pantalla y usuario a la derecha ---------- */
+header.top.has-brand {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 12px;
+}
+header.top.has-brand .lockup {
+  min-width: 0;
+  font-size: clamp(1rem, 5.2vw, 1.35rem);
+}
+header.top.has-brand .hd-side {
+  text-align: right;
+  min-width: 0;
+}
+header.top.has-brand .lock {
+  position: static;
+  display: inline-block;
+  margin-top: 6px;
+}
+
+/* En tablet y computadora la marca vive en el menú lateral: el encabezado vuelve a ser el de siempre */
+@media (min-width: 768px) {
+  header.top.has-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+    padding-block: 16px 14px;
+  }
+  header.top.has-brand .lockup {
+    display: none;
+  }
+  header.top.has-brand .hd-side {
+    text-align: left;
+  }
+  header.top.has-brand .lock {
+    position: absolute;
+    right: calc(var(--pad, 18px) - 4px);
+    top: 50%;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+}
+
+/* ---------- Menú lateral ---------- */
+/* Tablet (menú angosto): solo el logo, lo más grande que cabe */
+nav#nav .lockup {
+  flex-direction: column;
+  gap: 8px;
+}
+nav#nav .lockup img {
+  width: 68px;
+  height: 68px;
+}
+nav#nav .lockup .name {
+  display: none;
+}
+/* Computadora (menú completo): logo grande con el nombre debajo */
+@media (min-width: 1280px) {
+  nav#nav .brand {
+    text-align: center;
+    padding: 0;
+    margin: 0 0 26px;
+  }
+  nav#nav .lockup {
+    gap: 10px;
+  }
+  nav#nav .lockup img {
+    width: 112px;
+    height: 112px;
+  }
+  nav#nav .lockup .name {
+    display: inline;
+    font-size: 1.25rem;
+    letter-spacing: 0.22em;
+    padding-left: 0.22em; /* compensa el espacio que deja la última letra */
+    color: var(--ch);
+  }
+}
+
+/* Iconos del menú (SVG): centrados sobre la etiqueta */
+nav#nav .ic svg {
+  display: block;
+  margin: 0 auto;
+}
+
+/* ---------- Pantalla de acceso del coordinador ---------- */
+.login .lockup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 18px;
+  font-size: 1.15rem;
+  color: var(--ch);
+}
+
+/* ---------- Ajustes → Acerca de ---------- */
+.card.about {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: default;
+}
+.about .lockup img {
+  padding: 6px;
+  border-radius: 16px;
+  background: #2e1850;
+}
+
+
+
+/* ---------- Cerrar sesión (Ajustes): texto rojo, más claro en modo oscuro ---------- */
+.btn.alt.dg {
+  color: #c62828;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn.alt.dg {
+    color: #ff8a80;
+  }
+}
+:root[data-theme="dark"] .btn.alt.dg {
+  color: #ff8a80;
+}

@@ -1,0 +1,209 @@
+/* ==========================================================================
+   Menú flotante del celular y transiciones entre pantallas.
+   En tablet grande y computadora el menú sigue siendo la barra lateral (responsive.css).
+   ========================================================================== */
+
+/* Colores del dock de cristal. Modo claro por defecto; los dos bloques oscuros son iguales. */
+:root {
+  --glass-a: rgba(255, 255, 255, 0.62);
+  --glass-b: rgba(255, 255, 255, 0.38);
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --glass-hi: rgba(255, 255, 255, 0.85);
+  --glass-lo: rgba(0, 0, 0, 0.06);
+  --glass-sheen: rgba(255, 255, 255, 0.45);
+  --glass-shadow: rgba(40, 30, 70, 0.28);
+  --pill-a: color-mix(in srgb, var(--acc) 38%, rgba(255, 255, 255, 0.28));
+  --pill-b: color-mix(in srgb, var(--acc) 18%, rgba(255, 255, 255, 0.06));
+  --nav-on: var(--ch);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass-a: rgba(36, 42, 64, 0.66);
+    --glass-b: rgba(14, 18, 30, 0.58);
+    --glass-edge: rgba(255, 255, 255, 0.1);
+    --glass-hi: rgba(255, 255, 255, 0.14);
+    --glass-lo: rgba(0, 0, 0, 0.4);
+    --glass-sheen: rgba(255, 255, 255, 0.07);
+    --glass-shadow: rgba(0, 0, 0, 0.6);
+    --pill-a: color-mix(in srgb, var(--acc) 80%, #b79cf0);
+    --pill-b: var(--acc);
+    --nav-on: #fff;
+  }
+}
+:root[data-theme="dark"] {
+  --glass-a: rgba(36, 42, 64, 0.66);
+  --glass-b: rgba(14, 18, 30, 0.58);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --glass-hi: rgba(255, 255, 255, 0.14);
+  --glass-lo: rgba(0, 0, 0, 0.4);
+  --glass-sheen: rgba(255, 255, 255, 0.07);
+  --glass-shadow: rgba(0, 0, 0, 0.6);
+  --pill-a: color-mix(in srgb, var(--acc) 80%, #b79cf0);
+  --pill-b: var(--acc);
+  --nav-on: #fff;
+}
+
+/* El indicador solo existe en el celular */
+.nav-pill {
+  display: none;
+}
+
+/* Transición de pantalla: entra con un fundido y un pequeño desplazamiento.
+   Se anima `top`/`left` (no transform) para no romper los elementos fijos de la pantalla. */
+.shell {
+  overflow-x: clip;
+}
+.page {
+  position: relative;
+  animation: page-up 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes page-up {
+  from {
+    opacity: 0;
+    top: 12px;
+  }
+}
+@keyframes page-next {
+  from {
+    opacity: 0;
+    left: 28px;
+  }
+}
+@keyframes page-prev {
+  from {
+    opacity: 0;
+    left: -28px;
+  }
+}
+
+@media (max-width: 767px) {
+  .page-next {
+    animation-name: page-next;
+  }
+  .page-prev {
+    animation-name: page-prev;
+  }
+
+  nav#nav {
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 0;
+    border-radius: 26px;
+    /* Cristal: fondo translúcido con degradado, desenfoque y brillo en el borde */
+    background: linear-gradient(135deg, var(--glass-a), var(--glass-b));
+    border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    backdrop-filter: blur(22px) saturate(1.8);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      inset 0 -1px 0 var(--glass-lo),
+      0 14px 34px var(--glass-shadow),
+      0 2px 6px rgba(0, 0, 0, 0.14);
+    animation: nav-rise 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+  }
+  /* Reflejo diagonal sobre el cristal */
+  nav#nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(115deg, var(--glass-sheen) 0%, transparent 55%);
+    pointer-events: none;
+  }
+  /* Sin soporte de desenfoque: fondo casi opaco para que siga legible */
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    nav#nav {
+      background: var(--sf);
+    }
+  }
+  nav#nav div {
+    position: relative;
+    z-index: 1;
+    max-width: none;
+    margin: 0;
+    padding: 6px;
+  }
+
+  /* Indicador que se desliza hasta la pestaña activa */
+  .nav-pill {
+    display: block;
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / var(--n));
+    border-radius: 18px;
+    background: linear-gradient(160deg, var(--pill-a), var(--pill-b));
+    border: 1px solid var(--glass-edge);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 6px 16px color-mix(in srgb, var(--acc) 35%, transparent);
+    transform: translateX(calc(var(--i) * 100%));
+    transition:
+      transform 0.42s cubic-bezier(0.34, 1.45, 0.5, 1),
+      opacity 0.2s;
+    pointer-events: none;
+  }
+  .nav-pill.off {
+    opacity: 0;
+  }
+
+  nav#nav a {
+    position: relative;
+    z-index: 1;
+    padding: 9px 0 8px;
+    border-radius: 18px;
+    transition:
+      color 0.2s,
+      transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  nav#nav a:active {
+    transform: scale(0.94);
+  }
+  nav#nav a.on {
+    color: var(--nav-on);
+    box-shadow: none;
+  }
+  nav#nav .ic {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  nav#nav a.on .ic {
+    transform: translateY(-2px) scale(1.18);
+  }
+
+  /* Espacio para que el menú flotante no tape el contenido ni los avisos */
+  #root:has(.shell) {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  .songnav {
+    bottom: calc(var(--nav-h, 64px) + 18px + env(safe-area-inset-bottom, 0px));
+  }
+  .toast {
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@keyframes nav-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  nav#nav {
+    animation: none;
+  }
+  .nav-pill,
+  nav#nav a,
+  nav#nav .ic {
+    transition: none;
+  }
+}

@@ -1,0 +1,553 @@
+.card {
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button.card {
+  display: flex;
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.mu {
+  color: var(--mu);
+  font-size: 0.88rem;
+}
+.pill {
+  background: var(--bg);
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.btn {
+  background: var(--acc);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font:
+    600 1rem Figtree,
+    sans-serif;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 8px;
+}
+.btn.alt {
+  background: var(--sf);
+  color: var(--tx);
+  border: 1px solid var(--ln);
+}
+.btn.sm {
+  width: auto;
+  padding: 8px 14px;
+  margin: 0;
+}
+.datebox {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 6px 10px;
+  text-align: center;
+  min-width: 54px;
+  font-weight: 700;
+}
+.datebox small {
+  display: block;
+  font-weight: 400;
+  color: var(--mu);
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  background: var(--tx);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  z-index: 20;
+  max-width: 90%;
+  text-align: center;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 2px 0 4px;
+  padding-bottom: 4px;
+}
+.chip {
+  flex: none;
+  border: 1px solid var(--ln);
+  background: var(--sf);
+  color: var(--tx);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font:
+    600 0.9rem Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+.chip.on {
+  background: var(--acc);
+  color: #fff;
+  border-color: var(--acc);
+}
+.x {
+  background: none;
+  border: 0;
+  color: var(--mu);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-family: inherit;
+}
+.empty {
+  text-align: center;
+  color: var(--mu);
+  padding: 28px 10px;
+}
+.mu.block {
+  display: block;
+}
+.hint {
+  margin: -4px 0 8px;
+  font-size: 0.8rem;
+}
+h2.strong {
+  margin-top: 28px;
+  color: var(--tx);
+}
+.lk {
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  text-decoration: none;
+}
+a.row,
+a.btn {
+  text-decoration: none;
+}
+a.btn {
+  display: block;
+  text-align: center;
+}
+.btn.dg {
+  color: #b3261e;
+}
+.btn:disabled {
+  opacity: 0.6;
+}
+.field {
+  display: block;
+}
+.field > span {
+  display: block;
+}
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 0 10px;
+  font-size: 0.95rem;
+  color: var(--tx);
+}
+.check input {
+  width: auto;
+  margin: 0;
+}
+.login {
+  padding-top: 48px;
+}
+.login h1 {
+  font-size: 1.5rem;
+  margin: 0 0 4px;
+}
+.login p {
+  margin: 0 0 22px;
+}
+.login .error {
+  color: #b3261e;
+  margin: 0 0 10px;
+}
+.btn.new {
+  margin: 14px 0 18px;
+}
+
+.sortrow {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  position: relative;
+}
+.sortrow > .card {
+  flex: 1;
+  min-width: 0;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.grip {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  flex: none;
+  width: 38px;
+  margin-bottom: 10px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  color: var(--mu);
+  opacity: 0.65;
+  transition:
+    opacity 0.15s,
+    color 0.15s,
+    background 0.15s;
+}
+.grip:hover {
+  opacity: 1;
+  color: var(--tx);
+}
+.grip:active {
+  cursor: grabbing;
+}
+.sortrow.dragging {
+  z-index: 2;
+  will-change: transform;
+}
+.sortrow.dragging > .card {
+  transform: scale(1.02);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  border-color: var(--acc);
+}
+.sortrow.dragging > .grip {
+  opacity: 1;
+  color: var(--acc);
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sortrow > .card {
+    transition: none;
+  }
+}
+
+.topbtns {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.topbtns .btn {
+  margin: 0;
+  flex: 1;
+  padding: 10px 8px;
+  font-size: 0.95rem;
+}
+
+.actbar {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0 8px;
+}
+.act {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  background: transparent;
+  color: var(--mu, var(--tx));
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  font:
+    500 0.78rem Figtree,
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+.act:hover {
+  background: var(--sf);
+  color: var(--tx);
+}
+.act:active {
+  transform: scale(0.97);
+}
+.act.dg {
+  color: #b3261e;
+}
+.act.dg:hover {
+  background: rgba(179, 38, 30, 0.08);
+}
+
+/* Tarjeta elegida (selector de cantos): atenuada, con borde y palomita */
+.card.sel {
+  border-color: var(--ch);
+  background: color-mix(in srgb, var(--ch) 8%, var(--sf));
+}
+.card.sel .grow,
+.card.sel .pill {
+  opacity: 0.6;
+}
+.sel-ic {
+  flex: none;
+  color: var(--ch);
+}
+.card.done {
+  border-color: var(--ln);
+  background: var(--sf);
+  cursor: default;
+}
+.card.done .sel-ic {
+  color: var(--mu);
+}
+
+/* Cantos de una agenda: ordenar con el asa y botón de editar */
+.sortrow > .song {
+  flex: 1;
+  min-width: 0;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.sortrow.dragging > .song {
+  transform: scale(1.02);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+}
+a.x {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* Momentos de la misa: se mueven completos (título + cantos) con el asa del título */
+.msec {
+  position: relative;
+}
+.msec.dragging {
+  z-index: 3;
+  will-change: transform;
+  background: var(--bg);
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+}
+.sechead {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.sechead > h2 {
+  flex: 1;
+  min-width: 0;
+}
+.sechead > .grip {
+  margin: 12px 0 0;
+}
+.msec.dragging > .sechead > .grip {
+  opacity: 1;
+  color: var(--acc);
+  cursor: grabbing;
+}
+
+/* Varios cantos en el mismo momento: cada uno es su propia tarjeta, separada de las demás */
+.sortrow.multi {
+  margin-bottom: 10px;
+}
+.sortrow.multi > .song {
+  display: flex;
+  align-items: center;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 0;
+}
+.sortrow.multi > .grip {
+  margin-bottom: 0;
+}
+/* Pestañas de "Agregar cantos" a una subcarpeta */
+.addtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 4px;
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  background: var(--sf);
+}
+.addtabs button {
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--tx);
+  font:
+    600 0.9rem Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+.addtabs button[aria-selected="true"] {
+  background: var(--acc);
+  color: #fff;
+}
+/* Calendario y avisos: dos zonas bien diferenciadas en la misma pantalla */
+.zone {
+  margin-top: 20px;
+}
+.zone + .zone {
+  margin-top: 32px;
+  padding-top: 4px;
+  border-top: 2px solid var(--ln);
+}
+.zone > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zone > h2::before {
+  content: "";
+  width: 4px;
+  height: 1.1em;
+  border-radius: 2px;
+  background: var(--acc);
+}
+.zone-notices > h2::before {
+  background: #b08a1e;
+}
+.zone-notices > .card {
+  border-left: 4px solid #b08a1e;
+}
+
+/* Ajustes: tarjeta con texto a la izquierda y el control a la derecha */
+.card.set {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: default;
+}
+.set-tx {
+  flex: 1;
+  min-width: 0;
+}
+.card.set .btn {
+  width: auto;
+  margin: 0;
+  padding: 8px 14px;
+  flex: none;
+}
+.segmented {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+}
+.segmented button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mu);
+  font:
+    600 0.85rem Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+.segmented button.on {
+  background: var(--acc);
+  color: #fff;
+}
+.picklist {
+  margin-top: 6px;
+}
+
+/* Repetir (como en el calendario del celular) */
+.repeat {
+  min-width: 0;
+  margin: 4px 0 14px;
+  padding: 2px 14px;
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.repeat legend {
+  padding: 0 6px;
+  font-size: 0.88rem;
+  color: var(--mu);
+}
+.repeat-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--ln);
+  color: var(--tx);
+}
+.repeat-opt:first-of-type {
+  border-top: 0;
+}
+.repeat-opt label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  color: var(--tx);
+  cursor: pointer;
+}
+.repeat-opt input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--acc);
+}
+.repeat-opt input[type="number"] {
+  width: 64px;
+  margin: 0;
+  padding: 6px 8px;
+  text-align: center;
+}
+.repeat-opt input[type="number"]:disabled {
+  opacity: 0.45;
+}

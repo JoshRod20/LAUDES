@@ -1,0 +1,158 @@
+/* ============ Tarjeta de canto (SongRow): mismo diseño en todas partes ============ */
+.songcard {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 12px 8px 12px 14px;
+  margin: 0 0 10px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.songcard .lk {
+  gap: 12px;
+}
+.songcard .song-ic {
+  flex: none;
+  color: var(--acc);
+  opacity: 0.85;
+}
+.songcard .song-go {
+  flex: none;
+  color: var(--mu);
+  opacity: 0.7;
+}
+.songcard b {
+  font-weight: 600;
+}
+.songcard .skey {
+  flex: none;
+  font:
+    700 0.78rem Figtree,
+    sans-serif;
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 10%, transparent);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.songcard .x {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* ============ Cantos de una agenda: ordenables ============ */
+.sortrow.songrow {
+  margin-bottom: 10px;
+}
+.sortrow.songrow > .songcard {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.sortrow.songrow > .grip {
+  margin-bottom: 0;
+}
+.sortrow.songrow.dragging > .songcard {
+  transform: scale(1.02);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  border-color: var(--acc);
+}
+
+/* ============ Momentos de la misa: se mueven completos (título + cantos) ============ */
+.msec {
+  position: relative;
+}
+.msec.dragging {
+  z-index: 3;
+  will-change: transform;
+  background: var(--bg);
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+}
+.sechead {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.sechead > h2 {
+  flex: 1;
+  min-width: 0;
+}
+.sechead > .grip {
+  margin: 12px 0 0;
+}
+.msec.dragging > .sechead > .grip {
+  opacity: 1;
+  color: var(--acc);
+  cursor: grabbing;
+}
+
+/* ============ Anterior / siguiente dentro de una agenda ============ */
+.songnav-space {
+  height: 64px;
+}
+.songnav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.songnav-in {
+  pointer-events: auto;
+  max-width: 480px;
+  margin: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18);
+}
+@media (min-width: 512px) {
+  .songnav-in {
+    margin: 0 auto;
+  }
+}
+.songnav-in button {
+  flex: 1;
+  border: 0;
+  background: color-mix(in srgb, var(--acc) 10%, transparent);
+  color: var(--acc);
+  border-radius: 11px;
+  padding: 11px 8px;
+  font:
+    700 0.92rem Figtree,
+    sans-serif;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.songnav-in button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.songnav-pos {
+  flex: none;
+  min-width: 64px;
+  text-align: center;
+  color: var(--mu);
+  font:
+    600 0.82rem Figtree,
+    sans-serif;
+}
+/* ============ Barra de acciones de la agenda ============ */
+.act {
+  min-width: 0;
+}
+.act span {
+  text-align: center;
+  line-height: 1.15;
+}

@@ -1,0 +1,390 @@
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  padding: 10px;
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 82px);
+  z-index: 4;
+}
+.tools .k {
+  flex: 1 1 60px;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+}
+.tools .k small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: var(--mu);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tools button {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--ln);
+  background: var(--bg);
+  font: 700 1.3rem Figtree;
+  color: var(--tx);
+  cursor: pointer;
+}
+.lyr {
+  font:
+    1.08rem/1.5 Literata,
+    Georgia,
+    serif;
+  margin: 18px 0;
+}
+.ln {
+  margin-bottom: 10px;
+}
+.seg {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: bottom;
+}
+.ch {
+  font:
+    700 0.88rem Figtree,
+    sans-serif;
+  color: var(--ch);
+  padding-right: 0.45em;
+  min-height: 1.3em;
+}
+.tx {
+  white-space: pre-wrap;
+  min-height: 1.5em; /* reserva siempre la línea de la letra: el acorde queda arriba aunque no haya palabra */
+}
+.tx:empty::before {
+  content: "\00a0";
+}
+.gap {
+  height: 14px;
+}
+
+.bd {
+  font-weight: 800;
+}
+.it {
+  font-style: italic;
+}
+.fmt {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0;
+}
+.fmt button {
+  min-width: 44px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+  background: var(--sf);
+  color: var(--tx);
+  font:
+    600 1rem Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+.fmt button:active {
+  background: var(--ln);
+}
+
+/* Selector de cifrado (Do Re Mi / C D E) */
+.notation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  margin: 14px 0 0;
+}
+.notation-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mu);
+}
+.notation-seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+}
+.notation-seg button {
+  min-height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mu);
+  font:
+    600 0.85rem Figtree,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.notation-seg button.on {
+  background: var(--acc);
+  color: #fff;
+}
+.notation .hint {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+/* Capotrasto del canto ("Capo: 3"): solo aparece si se usa */
+.capo-info {
+  display: inline-block;
+  margin: 12px 0 0;
+  padding: 6px 12px;
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+  background: var(--sf);
+  font-weight: 700;
+}
+
+/* Tono y capotrasto de un canto de la agenda (al agregarlo o editarlo) */
+.tonecapo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: -4px 0 12px;
+  padding: 10px 12px 2px;
+  border: 1px solid var(--ln);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: var(--sf);
+}
+.tonecapo.solo {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tonecapo .field > span {
+  font-size: 0.85rem;
+  color: var(--mu);
+}
+.pickhead {
+  margin: 14px 0 6px;
+  font-weight: 700;
+}
+
+/* Botones de audio / video dentro de la barra del tono */
+.tools-media {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  padding-left: 6px;
+  border-left: 1px solid var(--ln);
+}
+.tools .mbtn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.tools .mbtn[aria-pressed="true"] {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+
+/* Reproductor dentro de la app */
+.mplayer {
+  margin: 10px 0 0;
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  background: var(--sf);
+  overflow: hidden;
+}
+.mp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+.mp-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-open {
+  font-size: 0.8rem;
+  color: var(--mu);
+  white-space: nowrap;
+}
+.mp-x {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tx);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.mp-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #000;
+}
+.mp-frame.tall {
+  aspect-ratio: auto;
+  height: min(70vh, 575px);
+  max-width: 325px;
+  margin: 0 auto;
+}
+.mp-msg {
+  margin: 0;
+  padding: 0 10px 10px;
+}
+/* Reproductor de audio propio */
+.ap {
+  padding: 4px 14px 14px;
+}
+.ap-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ap-t {
+  min-width: 2.6em;
+  font:
+    600 0.8rem Figtree,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--mu);
+}
+.ap-t:last-child {
+  text-align: right;
+}
+.ap-bar input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  height: 32px; /* zona grande para el dedo */
+  border: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.ap-bar input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--acc) var(--p, 0%),
+    var(--ln) var(--p, 0%)
+  );
+}
+.ap-bar input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ln);
+}
+.ap-bar input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--acc);
+}
+.ap-bar input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border: 3px solid var(--sf);
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.ap-bar input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--sf);
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.ap-ctrl {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 4px;
+}
+.ap-ctrl button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--tx);
+  cursor: pointer;
+}
+.ap-ctrl button:active {
+  transform: scale(0.94);
+}
+.ap-skip {
+  width: 52px;
+  height: 44px;
+  border-radius: 12px;
+  font:
+    700 0.78rem Figtree,
+    sans-serif;
+}
+.ap-play {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--acc) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+.ap-rate {
+  position: absolute;
+  right: 0;
+  min-width: 46px;
+  height: 32px;
+  border: 1px solid var(--ln) !important;
+  border-radius: 999px;
+  font:
+    700 0.8rem Figtree,
+    sans-serif;
+}
+.ap-spin {
+  width: 22px;
+  height: 22px;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ap-spin 0.8s linear infinite;
+}
+@keyframes ap-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

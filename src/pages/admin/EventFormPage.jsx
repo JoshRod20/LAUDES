@@ -1,0 +1,102 @@
+import { useNavigate } from "react-router-dom";
+import Page from "../../components/layout/Page";
+import RepeatField from "../../components/calendar/RepeatField";
+import Button from "../../components/ui/Button";
+import Field from "../../components/ui/Field";
+import TimeField from "../../components/ui/TimeField";
+import { COL } from "../../config/constants";
+import { useData } from "../../context/DataContext";
+import { useToast } from "../../context/ToastContext";
+import useForm from "../../hooks/useForm";
+import { toISO } from "../../lib/dates";
+import { create } from "../../services/firestore";
+
+export default function EventFormPage() {
+  const toast = useToast(),
+    nav = useNavigate();
+  const { events } = useData();
+  const {
+    values: v,
+    bind,
+    set,
+  } = useForm({
+    title: "",
+    date: toISO(new Date()),
+    time: "19:00",
+    place: "",
+    repeat: "",
+    every: 1,
+    pinned: false,
+  });
+  // Una actividad que se fija entra al final de las fijadas; luego se puede mover arrastrando
+  const lastOrder = Math.max(
+    -1,
+    ...events.filter((e) => e.pinned).map((e) => e.order ?? -1),
+  );
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!v.title.trim() || !v.date)
+      return toast("Escribe la actividad y la fecha");
+    const every = v.repeat
+      ? Math.min(99, Math.max(1, parseInt(v.every) || 1))
+      : 1;
+    try {
+      await create(COL.events, {
+        title: v.title.trim(),
+        date: v.date,
+        time: v.time || "19:00",
+        place: v.place.trim(),
+        repeat: v.repeat,
+        every,
+        pinned: v.pinned,
+        ...(v.pinned ? { order: lastOrder + 1 } : {}),
+      });
+      toast("Actividad agregada");
+      nav(-1);
+    } catch {
+      toast("No se pudo guardar");
+    }
+  };
+  return (
+    <Page title="Nueva actividad" subtitle="Ensayos, misas, reuniones…" back>
+      <form onSubmit={submit}>
+        <Field
+          label="Actividad"
+          maxLength={80}
+          placeholder="Ej. Ensayo general"
+          {...bind("title")}
+        />
+        <Field label="Fecha" type="date" {...bind("date")} />
+        <TimeField label="Hora" {...bind("time")} />
+        <Field
+          label="Lugar"
+          maxLength={80}
+          placeholder="Salón parroquial"
+          {...bind("place")}
+        />
+        <RepeatField
+          repeat={v.repeat}
+          every={v.every}
+          onChange={({ repeat, every }) => {
+            set("repeat", repeat);
+            set("every", every);
+          }}
+        />
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={v.pinned}
+            onChange={(e) => set("pinned", e.target.checked)}
+          />{" "}
+          Fijar en el calendario
+        </label>
+        <p className="mu">
+          Las fijadas salen primero y se pueden ordenar arrastrando. Sin repetir
+          ni fijar, la tarjeta se quita después de la fecha. Se avisa en Inicio
+          2 días antes.
+        </p>
+        <Button type="submit">Guardar actividad</Button>
+      </form>
+    </Page>
+  );
+}
