@@ -318,3 +318,54 @@ header.top .back::after {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Campo de contraseña con botón de ojo */
+.pw-wrap {
+  position: relative;
+  display: flow-root; /* incluye los márgenes del input para ubicar bien el botón */
+}
+.pw-wrap input {
+  padding-right: 48px;
+}
+.pw-eye {
+  position: absolute;
+  top: 4px;
+  bottom: 10px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  padding: 0;
+  background: transparent;
+  color: var(--mu);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pw-eye:hover,
+.pw-eye[aria-pressed="true"] {
+  color: var(--tx);
+}
+.pw-eye:focus-visible {
+  outline: 2px solid var(--acc-tx, var(--acc));
+  outline-offset: -2px;
+}
+
+/* Espacio del tamaño del teclado al final del formulario (la altura la publica useKeyboardLift) */
+.kb-space {
+  height: var(--kb, 0px);
+  transition: height 0.2s ease;
+}
+/* Títulos de grupo en el selector de paletas */
+.pal-group {
+  margin: 16px 0 0;
+  color: var(--mu);
+  font:
+    700 0.74rem Figtree,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pal-group + .pal-grid {
+  margin-top: 8px;
+}

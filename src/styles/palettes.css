@@ -246,6 +246,305 @@
   --d-gb: rgba(20, 10, 32, 0.58);
 }
 
+/* ==================== K/DA ==================== */
+
+/* Heatbringer */
+:root[data-palette="kda-core"] {
+  --l-bg: #f7f5f8;
+  --l-sf: #ffffff;
+  --l-tx: #16151a;
+  --l-mu: #5a5766;
+  --l-ln: #d6d8e0;
+  --l-acc: #e6233a;
+  --l-on: #ffffff;
+  --l-ch: #c41a30;
+  --l-at: #c41a30;
+  --l-shadow: rgba(80, 12, 20, 0.26);
+  --l-pa: color-mix(in srgb, var(--acc) 38%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 18%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #14121a;
+  --d-sf: #1e1b26;
+  --d-tx: #f7f5f8;
+  --d-mu: #b6b1c2;
+  --d-ln: #3a3646;
+  --d-acc: #e6233a;
+  --d-on: #ffffff;
+  --d-ch: #ff7a8c;
+  --d-at: #ff7a8c;
+  --d-shadow: rgba(0, 0, 0, 0.65);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #ff7a2f);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(30, 27, 38, 0.66);
+  --d-gb: rgba(20, 18, 26, 0.58);
+}
+
+/* Ahri */
+:root[data-palette="kda-ahri"] {
+  --l-bg: #fff9fa;
+  --l-sf: #ffffff;
+  --l-tx: #141218;
+  --l-mu: #5a5766;
+  --l-ln: #ead9dd;
+  --l-acc: #d91e36;
+  --l-on: #ffffff;
+  --l-ch: #d91e36;
+  --l-at: #d91e36;
+  --l-shadow: rgba(75, 10, 18, 0.26);
+  --l-pa: color-mix(in srgb, var(--acc) 38%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 18%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #150f14;
+  --d-sf: #211823;
+  --d-tx: #fff5f8;
+  --d-mu: #c9b3bf;
+  --d-ln: #3f2a38;
+  --d-acc: #d91e36;
+  --d-on: #ffffff;
+  --d-ch: #ff86b8;
+  --d-at: #ff86b8;
+  --d-shadow: rgba(0, 0, 0, 0.65);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #ff99c8);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(33, 24, 35, 0.66);
+  --d-gb: rgba(21, 15, 20, 0.58);
+}
+
+/* Akali */
+:root[data-palette="kda-akali"] {
+  --l-bg: #f6f4fa;
+  --l-sf: #ffffff;
+  --l-tx: #1c1926;
+  --l-mu: #5a5766;
+  --l-ln: #dcd7e8;
+  --l-acc: #e01e5a;
+  --l-on: #ffffff;
+  --l-ch: #c8154b;
+  --l-at: #c8154b;
+  --l-shadow: rgba(78, 10, 31, 0.26);
+  --l-pa: color-mix(in srgb, var(--acc) 38%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 18%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #14111f;
+  --d-sf: #1f1b30;
+  --d-tx: #f6f4fa;
+  --d-mu: #bdb6d4;
+  --d-ln: #3a3358;
+  --d-acc: #e01e5a;
+  --d-on: #ffffff;
+  --d-ch: #c9a8ff;
+  --d-at: #c9a8ff;
+  --d-shadow: rgba(0, 0, 0, 0.65);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #b892ff);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(31, 27, 48, 0.66);
+  --d-gb: rgba(20, 17, 31, 0.58);
+}
+
+/* Evelynn */
+:root[data-palette="kda-evelynn"] {
+  --l-bg: #faf5f7;
+  --l-sf: #ffffff;
+  --l-tx: #1a1318;
+  --l-mu: #5a5766;
+  --l-ln: #ddd6db;
+  --l-acc: #c91832;
+  --l-on: #ffffff;
+  --l-ch: #c91832;
+  --l-at: #c91832;
+  --l-shadow: rgba(70, 8, 17, 0.26);
+  --l-pa: color-mix(in srgb, var(--acc) 38%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 18%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #12101a;
+  --d-sf: #1d1a26;
+  --d-tx: #f5f1f6;
+  --d-mu: #bdb7c7;
+  --d-ln: #3a3744;
+  --d-acc: #c91832;
+  --d-on: #ffffff;
+  --d-ch: #ff8fbc;
+  --d-at: #ff8fbc;
+  --d-shadow: rgba(0, 0, 0, 0.65);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #c4c9d4);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(29, 26, 38, 0.66);
+  --d-gb: rgba(18, 16, 26, 0.58);
+}
+
+/* Kai'Sa */
+:root[data-palette="kda-kaisa"] {
+  --l-bg: #f2f4f8;
+  --l-sf: #ffffff;
+  --l-tx: #181a20;
+  --l-mu: #565b6b;
+  --l-ln: #d6d8e0;
+  --l-acc: #e02a29;
+  --l-on: #ffffff;
+  --l-ch: #c4201f;
+  --l-at: #c4201f;
+  --l-shadow: rgba(78, 14, 14, 0.26);
+  --l-pa: color-mix(in srgb, var(--acc) 38%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 18%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #0f1218;
+  --d-sf: #191d27;
+  --d-tx: #f2f4f8;
+  --d-mu: #b3bac9;
+  --d-ln: #313745;
+  --d-acc: #e02a29;
+  --d-on: #ffffff;
+  --d-ch: #ff7a78;
+  --d-at: #ff7a78;
+  --d-shadow: rgba(0, 0, 0, 0.65);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #ff5c8d);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(25, 29, 39, 0.66);
+  --d-gb: rgba(15, 18, 24, 0.58);
+}
+
+/* Prestige Evelynn */
+:root[data-palette="kda-prestige"] {
+  --l-bg: #f3f8ff;
+  --l-sf: #ffffff;
+  --l-tx: #0f1424;
+  --l-mu: #4e5b7d;
+  --l-ln: #d3ddf0;
+  --l-acc: #0b6fb8;
+  --l-on: #ffffff;
+  --l-ch: #0b6fb8;
+  --l-at: #0b6fb8;
+  --l-shadow: rgba(3, 38, 64, 0.26);
+  --l-pa: color-mix(in srgb, var(--acc) 38%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 18%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #0f1424;
+  --d-sf: #182038;
+  --d-tx: #f4f8ff;
+  --d-mu: #a9b6d6;
+  --d-ln: #2a3558;
+  --d-acc: #38b6ff;
+  --d-on: #06182a;
+  --d-ch: #8fd3ff;
+  --d-at: #8fd3ff;
+  --d-shadow: rgba(0, 0, 0, 0.65);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #ff6bd6);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(24, 32, 56, 0.66);
+  --d-gb: rgba(15, 20, 36, 0.58);
+}
+
+/* Ahri Lumen */
+:root[data-palette="kda-lumen"] {
+  --l-bg: #f4f9ff;
+  --l-sf: #ffffff;
+  --l-tx: #16151a;
+  --l-mu: #4f5e6b;
+  --l-ln: #d3e4ee;
+  --l-acc: #7ad7f0;
+  --l-on: #08222c;
+  --l-ch: #0a6c86;
+  --l-at: #0a6c86;
+  --l-shadow: rgba(42, 75, 84, 0.26);
+  --l-pa: color-mix(in srgb, var(--acc) 55%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 30%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #0d1b24;
+  --d-sf: #152a36;
+  --d-tx: #eaf6fb;
+  --d-mu: #a9c4d0;
+  --d-ln: #24424f;
+  --d-acc: #7ad7f0;
+  --d-on: #08222c;
+  --d-ch: #7ad7f0;
+  --d-at: #7ad7f0;
+  --d-shadow: rgba(0, 0, 0, 0.65);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #e3b5ff);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(21, 42, 54, 0.66);
+  --d-gb: rgba(13, 27, 36, 0.58);
+}
+
+/* Ahri Lollipop */
+:root[data-palette="kda-lollipop"] {
+  --l-bg: #fff2f7;
+  --l-sf: #ffffff;
+  --l-tx: #2a1220;
+  --l-mu: #7a5568;
+  --l-ln: #f5d3e2;
+  --l-acc: #ff4f9a;
+  --l-on: #2e0a1b;
+  --l-ch: #b3186a;
+  --l-at: #b3186a;
+  --l-shadow: rgba(89, 27, 53, 0.26);
+  --l-pa: color-mix(in srgb, var(--acc) 38%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 18%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #1f0f18;
+  --d-sf: #2c1824;
+  --d-tx: #ffeff6;
+  --d-mu: #d4aabf;
+  --d-ln: #4a2a3d;
+  --d-acc: #ff4f9a;
+  --d-on: #2e0a1b;
+  --d-ch: #ffb8d2;
+  --d-at: #ffb8d2;
+  --d-shadow: rgba(0, 0, 0, 0.65);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #ffb8d2);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(44, 24, 36, 0.66);
+  --d-gb: rgba(31, 15, 24, 0.58);
+}
+
+/* Ahri Gilded */
+:root[data-palette="kda-gilded"] {
+  --l-bg: #fffaeb;
+  --l-sf: #ffffff;
+  --l-tx: #241a00;
+  --l-mu: #6b5b2e;
+  --l-ln: #eadfb8;
+  --l-acc: #e5b84b;
+  --l-on: #241a00;
+  --l-ch: #8a6200;
+  --l-at: #8a6200;
+  --l-shadow: rgba(80, 64, 26, 0.26);
+  --l-pa: color-mix(in srgb, var(--acc) 55%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 30%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #191612;
+  --d-sf: #241f18;
+  --d-tx: #fff4d6;
+  --d-mu: #cdbf9a;
+  --d-ln: #3e3626;
+  --d-acc: #e5b84b;
+  --d-on: #241a00;
+  --d-ch: #fff0b3;
+  --d-at: #fff0b3;
+  --d-shadow: rgba(0, 0, 0, 0.65);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #fff0b3);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(36, 31, 24, 0.66);
+  --d-gb: rgba(25, 22, 18, 0.58);
+}
+
 /* ---- Aplicación: modo claro ---- */
 :root[data-palette] {
   --bg: var(--l-bg);
