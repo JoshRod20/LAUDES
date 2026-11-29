@@ -6,7 +6,7 @@ import NotFound from "../components/layout/NotFound";
 import SongRow from "../components/music/SongRow";
 import Button from "../components/ui/Button";
 import Empty from "../components/ui/Empty";
-import ListCard from "../components/ui/ListCard";
+import SubfolderList from "../components/music/SubfolderList";
 
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
@@ -86,17 +86,16 @@ export default function CategoryPage() {
       />
 
       {/* Subcarpetas */}
-      {!other &&
-        !searching &&
-        subs.map((b) => (
-          <ListCard
-            key={b.id}
-            to={`/cancionero/${cat.id}/${b.id}`}
-            folder
-            title={b.name}
-            badge={all.filter((s) => s.subId === b.id).length}
-          />
-        ))}
+      {!other && !searching && subs.length > 0 && (
+        <>
+          {isAdmin && subs.length > 1 && (
+            <p className="mu hint">
+              Arrastra el asa de la derecha para ordenar las subcarpetas.
+            </p>
+          )}
+          <SubfolderList cat={cat} songs={all} isAdmin={isAdmin} />
+        </>
+      )}
 
       {/* Cantos */}
       {loose.map((s) => (

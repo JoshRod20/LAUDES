@@ -3,6 +3,7 @@ import {
   doc,
   getDocs,
   query,
+  updateDoc,
   where,
   writeBatch,
 } from "firebase/firestore";
@@ -41,4 +42,14 @@ export async function saveCategoryOrder(ids) {
   const b = writeBatch(db);
   ids.forEach((id, i) => b.update(doc(db, COL.categories, id), { order: i }));
   await queued(b.commit());
+}
+/** Guarda el orden manual de las subcarpetas de una categoría. */
+export async function saveSubfolderOrder(cat, ids) {
+  const byId = new Map((cat.subs || []).map((s) => [s.id, s]));
+  const subs = ids.map((id) => byId.get(id)).filter(Boolean);
+  // Si apareció una subcarpeta nueva mientras se arrastraba, se conserva al final.
+  (cat.subs || []).forEach((s) => {
+    if (!ids.includes(s.id)) subs.push(s);
+  });
+  await queued(updateDoc(doc(db, COL.categories, cat.id), { subs }));
 }
