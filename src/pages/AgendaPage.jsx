@@ -9,7 +9,7 @@ import { AGENDA_TYPES, COL, PART_LABEL } from "../config/constants";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
 import { usePrint } from "../context/PrintContext";
-import { useToast } from "../context/ToastContext";
+import { useToast, useConfirm } from "../context/ToastContext";
 import {
   itemPart,
   momentsOf,
@@ -28,6 +28,7 @@ export default function AgendaPage() {
   const { isAdmin } = useAuth();
   const print = usePrint(),
     toast = useToast(),
+    ask = useConfirm(),
     nav = useNavigate();
   const a = getAgenda(agendaId);
   if (!a) return <NotFound loading={loading} />;
@@ -133,8 +134,15 @@ export default function AgendaPage() {
         capo: capoOf(i.song, i.capo),
       })),
     );
-  const del = async () => {
-    if (!confirm("¿Eliminar esta agenda?")) return;
+    const del = async () => {
+    if (
+      !(await ask({
+        title: "¿Eliminar esta agenda?",
+        message: "Esta acción no se puede deshacer.",
+        confirmLabel: "Eliminar",
+      }))
+    )
+      return;
     try {
       await remove(COL.agendas, a.id);
       toast("Agenda eliminada");

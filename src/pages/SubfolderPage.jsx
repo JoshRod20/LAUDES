@@ -7,7 +7,7 @@ import ActionBar from "../components/ui/ActionBar";
 import Empty from "../components/ui/Empty";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
-import { useToast } from "../context/ToastContext";
+import { useToast, useConfirm } from "../context/ToastContext";
 import { deleteSubfolder } from "../services/catalog";
 import { byTitle, filterSongs } from "../lib/text";
 
@@ -16,6 +16,7 @@ export default function SubfolderPage() {
   const { getCategory, songs, loading } = useData();
   const { isAdmin } = useAuth();
   const toast = useToast(),
+    ask = useConfirm(),
     nav = useNavigate();
   const [q, setQ] = useState("");
   const cat = getCategory(catId),
@@ -27,8 +28,14 @@ export default function SubfolderPage() {
       q,
     ),
   );
-  const del = async () => {
-    if (!confirm("¿Eliminar la subcarpeta? Sus cantos quedan en la categoría."))
+    const del = async () => {
+    if (
+      !(await ask({
+        title: "¿Eliminar la subcarpeta?",
+        message: "Sus cantos se quedan en la categoría.",
+        confirmLabel: "Eliminar",
+      }))
+    )
       return;
     try {
       await deleteSubfolder(cat, sub.id);

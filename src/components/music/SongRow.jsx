@@ -13,8 +13,10 @@ const P = {
  * Tarjeta de canto. Opcionales:
  *  agendaId + ix  el canto pertenece a esa agenda: al abrirlo se puede pasar al anterior / siguiente
  *  capo           traste del capotrasto en la agenda (si no se pasa, el del canto del cancionero)
+ *  note           texto extra antes del capo (p. ej. el nombre de la carpeta)
  *  onRemove       (coordinador) muestra ✕ para quitar el canto
  *  editTo         (coordinador) muestra un lápiz que lleva a esa ruta para cambiar el canto
+ * Debajo del título se muestra "nota · capo · autor" (solo lo que exista).
  */
 export default function SongRow({
   song,
@@ -28,6 +30,8 @@ export default function SongRow({
 }) {
   const k = tone || song.key;
   const capoLabel = capoText(song, capo);
+  const author = typeof song.author === "string" ? song.author.trim() : "";
+  const meta = [note, capoLabel].filter(Boolean).join(" · ");
   const from =
     agendaId != null && ix != null
       ? `&a=${encodeURIComponent(agendaId)}&i=${ix}`
@@ -52,9 +56,19 @@ export default function SongRow({
         </svg>
         <span className="grow">
           <b>{song.title}</b>
-          {(note || capoLabel) && (
-            <span className="mu block">
-              {[note, capoLabel].filter(Boolean).join(" · ")}
+          {(meta || author) && (
+            <span className="mu block song-sub">
+              {meta && <span className="song-sub-main">{meta}</span>}
+              {meta && author && (
+                <span className="song-sub-sep" aria-hidden="true">
+                  ·
+                </span>
+              )}
+              {author && (
+                <span className="song-author" title={`Autor: ${author}`}>
+                  {author}
+                </span>
+              )}
             </span>
           )}
         </span>

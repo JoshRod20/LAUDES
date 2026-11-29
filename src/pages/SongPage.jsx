@@ -11,7 +11,7 @@ import ActionBar from "../components/ui/ActionBar";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
 import { usePrint } from "../context/PrintContext";
-import { useToast } from "../context/ToastContext";
+import { useToast, useConfirm } from "../context/ToastContext";
 import useNotation from "../hooks/useNotation";
 import { playlistOf } from "../lib/agenda";
 import { mediaOf } from "../lib/media";
@@ -33,6 +33,7 @@ export default function SongPage() {
   const { isAdmin } = useAuth();
   const print = usePrint(),
     toast = useToast(),
+    ask = useConfirm(),
     nav = useNavigate();
   const [notation] = useNotation();
   const [navH, setNavH] = useState(64);
@@ -125,7 +126,14 @@ export default function SongPage() {
     );
 
   const del = async () => {
-    if (!confirm("¿Eliminar este canto?")) return;
+    if (
+      !(await ask({
+        title: "¿Eliminar este canto?",
+        message: "Esta acción no se puede deshacer.",
+        confirmLabel: "Eliminar",
+      }))
+    )
+      return;
 
     try {
       await remove(COL.songs, song.id);

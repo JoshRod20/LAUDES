@@ -2,6 +2,7 @@ import { collection, doc, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "../config/firebase";
 import { COL } from "../config/constants";
 import { newId } from "../lib/id";
+import { queued } from "./firestore";
 import { isOther } from "../lib/category";
 
 const norm = (t) =>
@@ -30,7 +31,7 @@ async function saveAll(items) {
     items
       .slice(i, i + 400)
       .forEach((data) => b.set(doc(collection(db, COL.songs)), data));
-    await b.commit();
+    await queued(b.commit());
   }
 }
 
@@ -69,8 +70,11 @@ export async function addSubfolders(cat, groups, all) {
         .map((s) => copyOf(s, cat.id, sub.id)),
     );
   }
-  if (subs.length !== (cat.subs || []).length)
-    await updateDoc(doc(db, COL.categories, cat.id), { subs });
-  await saveAll(items);
+  await Promise.all([
+    subs.length !== (cat.subs || []).length
+      ? queued(updateDoc(doc(db, COL.categories, cat.id), { subs }))
+      : null,
+    saveAll(items),
+  ]);
   return items.length;
 }

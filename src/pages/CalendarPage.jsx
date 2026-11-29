@@ -7,7 +7,7 @@ import Empty from "../components/ui/Empty";
 import { COL } from "../config/constants";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
-import { useToast } from "../context/ToastContext";
+import { useToast, useConfirm } from "../context/ToastContext";
 import { sortEvents } from "../lib/events";
 import { remove, saveEventOrder, update } from "../services/firestore";
 
@@ -16,6 +16,7 @@ export default function CalendarPage() {
   const { events, notices } = useData();
   const { isAdmin } = useAuth();
   const toast = useToast();
+  const ask = useConfirm();
   const sorted = sortEvents(events);
   const pinned = sorted.filter((e) => e.pinned);
   const rest = sorted.filter((e) => !e.pinned);
@@ -25,9 +26,16 @@ export default function CalendarPage() {
       ? update(COL.events, e.id, { pinned: false })
       : saveEventOrder([...pinned.map((x) => x.id), e.id], e.id)
     ).catch(() => toast("No se pudo guardar"));
-  const delEvent = (e) => {
-    if (confirm("¿Eliminar esta actividad?"))
-      remove(COL.events, e.id).catch(() => toast("No se pudo eliminar"));
+  const delEvent = async (e) => {
+    if (
+      !(await ask({
+        title: "¿Eliminar esta actividad?",
+        message: "Esta acción no se puede deshacer.",
+        confirmLabel: "Eliminar",
+      }))
+    )
+      return;
+    remove(COL.events, e.id).catch(() => toast("No se pudo eliminar"));
   };
   const delNotice = (n) =>
     remove(COL.notices, n.id).catch(() => toast("No se pudo eliminar"));

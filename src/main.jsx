@@ -15,7 +15,8 @@ import "./styles/lyrics.css";
 import "./styles/motion.css";
 import "./styles/print.css";
 import "./styles/typography.css";
-import "./styles/palettes.css"; // SIEMPRE al final
+import "./styles/palettes.css";
+import "./styles/notify.css"; // SIEMPRE al final, después de palettes.css
 import App from "./App";
 import { applyStoredTheme, applyStoredPalette } from "./hooks/useTheme";
 import { applyStoredTypography } from "./lib/typography";

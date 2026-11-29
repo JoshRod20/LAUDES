@@ -1,0 +1,320 @@
+/* ==========================================================================
+   Mensajes, avisos sin conexión y diálogos de confirmación.
+   Importar al final en main.jsx, después de palettes.css.
+   ========================================================================== */
+
+/* ---- Pila de mensajes ---- */
+.ntf-stack {
+  position: fixed;
+  left: 50%;
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 999;
+  width: min(440px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .ntf-stack {
+    left: calc(50% + var(--rail, 88px) / 2);
+    bottom: 28px;
+    width: min(440px, calc(100vw - var(--rail, 88px) - 48px));
+  }
+}
+
+.ntf {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 10px 12px 14px;
+  background: var(--sf);
+  color: var(--tx);
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  box-shadow:
+    0 12px 32px -10px rgba(0, 0, 0, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  pointer-events: auto;
+  animation: ntf-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Icono redondo con color por tipo (el glifo es blanco, se lee en claro y oscuro) */
+.ntf-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--c, var(--acc));
+  color: #fff;
+}
+.ntf-ic.success {
+  --c: #1b7f4f;
+}
+.ntf-ic.warn {
+  --c: #a86400;
+}
+.ntf-ic.error {
+  --c: #b3261e;
+}
+.ntf-ic.info {
+  --c: var(--acc);
+  color: var(--on-acc, #fff);
+}
+
+.ntf-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 5px;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.ntf-tx b {
+  font-weight: 700;
+}
+.ntf-tx .main {
+  font-weight: 600;
+  color: var(--tx);
+}
+.ntf-tx .sub {
+  font-size: 0.84rem;
+  color: var(--mu);
+}
+
+.ntf-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  color: var(--mu);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ntf-x:hover {
+  background: color-mix(in srgb, var(--tx) 8%, transparent);
+  color: var(--tx);
+}
+
+/* Tarjeta fija mientras no hay internet */
+.ntf-off {
+  padding-right: 14px;
+  border-style: dashed;
+  border-color: color-mix(in srgb, #a86400 55%, var(--ln));
+}
+.ntf-off .ntf-tx {
+  padding-top: 0;
+}
+
+/* ---- Diálogo de confirmación ---- */
+.dlg-back {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: dlg-fade 0.18s ease-out;
+}
+.dlg {
+  width: min(380px, 100%);
+  padding: 24px 22px 18px;
+  background: var(--sf);
+  color: var(--tx);
+  border: 1px solid var(--ln);
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
+  animation: dlg-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.dlg .ntf-ic {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+}
+.dlg h3 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+.dlg p {
+  margin: 0;
+  color: var(--mu);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.dlg .dlg-off {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #a86400 14%, var(--sf));
+  color: var(--tx);
+  font-size: 0.82rem;
+}
+.dlg-act {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.dlg-act .btn {
+  flex: 1;
+  width: auto;
+  margin: 0;
+}
+.dlg .btn.danger {
+  background: #b3261e;
+  color: #fff;
+}
+
+@keyframes ntf-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+@keyframes dlg-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dlg-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ntf,
+  .dlg,
+  .dlg-back {
+    animation: none;
+  }
+}
+@media print {
+  .ntf-stack,
+  .dlg-back {
+    display: none !important;
+  }
+}
+/* ==========================================================================
+   Botón "Volver" del encabezado: cuadrado redondeado con chevron.
+   Usa --on-acc, así que se ve bien en todas las paletas.
+   ========================================================================== */
+header.top .back,
+header.top:has(.back) .back {
+  display: inline-grid;
+  place-items: center;
+  align-self: center;
+  justify-self: start;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--on-acc) 30%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--on-acc) 14%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--on-acc) 22%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.18);
+  color: var(--on-acc);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+header.top .back svg {
+  margin-right: 2px; /* el chevron se ve centrado a ojo */
+}
+header.top .back:hover {
+  background: color-mix(in srgb, var(--on-acc) 24%, transparent);
+}
+header.top .back:active {
+  transform: scale(0.94);
+}
+header.top .back:focus-visible {
+  outline: 2px solid var(--on-acc);
+  outline-offset: 2px;
+}
+/* "Coordinador" / "Corista" en el encabezado de Inicio: igual que el autor del canto, con negrita */
+header.top.has-brand .hd-side p {
+  font-style: italic;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ntf-act {
+  flex: none;
+  align-self: center;
+  padding: 8px 14px;
+  background: var(--acc);
+  color: var(--on-acc, #fff);
+  border: 0;
+  border-radius: 10px;
+  font:
+    700 0.82rem Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+/* Espacio entre el botón "Volver" y el título (más aire que antes: 12 px y 16 px) */
+header.top:has(.back) {
+  column-gap: 22px;
+}
+@media (min-width: 768px) {
+  header.top:has(.back) {
+    column-gap: 26px;
+  }
+}
+
+/* Línea que separa el botón "Volver" del título, centrada en ese espacio */
+header.top .back {
+  position: relative;
+}
+header.top .back::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  right: -11px;
+  width: 1px;
+  background: color-mix(in srgb, var(--on-acc) 30%, transparent);
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  header.top .back::after {
+    right: -13px;
+  }
+}
+/* Segunda línea de la tarjeta de canto: "nota · capo · autor" */
+.songcard .song-sub {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.songcard .song-sub-main,
+.songcard .song-sub-sep {
+  flex: none;
+  white-space: nowrap;
+}
+.songcard .song-author {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

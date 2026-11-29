@@ -7,6 +7,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
+import { queued } from "./firestore";
 import { COL } from "../config/constants";
 
 export async function deleteCategory(id) {
@@ -16,7 +17,7 @@ export async function deleteCategory(id) {
   const b = writeBatch(db);
   snap.forEach((d) => b.delete(d.ref));
   b.delete(doc(db, COL.categories, id));
-  await b.commit();
+  await queued(b.commit());
 }
 
 export async function deleteSubfolder(cat, subId) {
@@ -32,12 +33,12 @@ export async function deleteSubfolder(cat, subId) {
   b.update(doc(db, COL.categories, cat.id), {
     subs: cat.subs.filter((s) => s.id !== subId),
   });
-  await b.commit();
+  await queued(b.commit());
 }
 
 /** Guarda el orden manual de las categorías (0, 1, 2…). */
 export async function saveCategoryOrder(ids) {
   const b = writeBatch(db);
   ids.forEach((id, i) => b.update(doc(db, COL.categories, id), { order: i }));
-  await b.commit();
+  await queued(b.commit());
 }

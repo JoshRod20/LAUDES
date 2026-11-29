@@ -60,8 +60,26 @@ export default function PageHeader({
   return (
     <header className="top" style={style} ref={ref}>
       {back && (
-        <button className="back" onClick={() => nav(-1)}>
-          ‹ Volver
+        <button
+          type="button"
+          className="back"
+          onClick={() => nav(-1)}
+          aria-label="Volver"
+          title="Volver"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M14.5 6l-6 6 6 6" />
+          </svg>
         </button>
       )}
       <h1>{title}</h1>

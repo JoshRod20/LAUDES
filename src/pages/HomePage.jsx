@@ -16,7 +16,7 @@ import { sortEvents } from "../lib/events";
 
 export default function HomePage() {
   const { agendas, events, pending, markSeen } = useData();
-  const { isAdmin } = useAuth();
+  const { isAdmin, known } = useAuth();
   const [f, setF] = useState("all");
   useNow(); // reevalúa cada minuto: al cumplirse 24 h la agenda pasa al historial
 
@@ -59,7 +59,7 @@ export default function HomePage() {
   return (
     <Page
       title="Inicio"
-      subtitle={isAdmin ? "Coordinador" : "Corista"}
+      subtitle={known ? (isAdmin ? "Coordinador" : "Corista") : "\u00A0"}
       session
       brand
     >

@@ -10,7 +10,7 @@ import ListCard from "../components/ui/ListCard";
 
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
-import { useToast } from "../context/ToastContext";
+import { useToast, useConfirm } from "../context/ToastContext";
 
 import { deleteCategory } from "../services/catalog";
 import { isOther } from "../lib/category";
@@ -24,6 +24,7 @@ export default function CategoryPage() {
   const { isAdmin } = useAuth();
 
   const toast = useToast();
+  const ask = useConfirm();
   const nav = useNavigate();
 
   const [q, setQ] = useState("");
@@ -48,7 +49,14 @@ export default function CategoryPage() {
 
   // Eliminar categoría.
   const del = async () => {
-    if (!confirm(`¿Eliminar “${cat.name}” y sus ${all.length} cantos?`)) return;
+    if (
+      !(await ask({
+        title: `¿Eliminar “${cat.name}”?`,
+        message: `También se eliminarán sus ${all.length} cantos. Esta acción no se puede deshacer.`,
+        confirmLabel: "Eliminar",
+      }))
+    )
+      return;
 
     try {
       await deleteCategory(cat.id);
