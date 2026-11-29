@@ -8,7 +8,7 @@ const pkg = JSON.parse(
 );
 
 export default defineConfig({
-  // Versión visible en Ajustes → Acerca de LAUDATIO
+    // Versión visible en Ajustes → Acerca de LAUDES
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
@@ -22,8 +22,8 @@ export default defineConfig({
       ],
       manifest: {
         id: "/",
-        name: "LAUDATIO",
-        short_name: "LAUDATIO",
+        name: "LAUDES",
+        short_name: "LAUDES",
         description: "Agendas, cancionero y calendario del coro",
         lang: "es",
         dir: "ltr",

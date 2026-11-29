@@ -1,18 +1,54 @@
+import { useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Brand from "../ui/Brand";
 
 /**
  * Encabezado de cada pantalla.
- * Con `brand` (Inicio): el logo y el nombre de LAUDATIO a la izquierda, bien grandes,
+ * Con `brand` (Inicio): el logo y el nombre de LAUDES a la izquierda, bien grandes,
  * y a la derecha el nombre de la pantalla y quién está conectado.
+ * Con `meta` (p. ej. el autor de un canto): se muestra a la par del subtítulo, a la derecha.
+ * Si `meta` viene vacío, no aparece nada.
  */
-export default function PageHeader({ title, subtitle, back, color, brand }) {
+export default function PageHeader({
+  title,
+  subtitle,
+  meta,
+  back,
+  color,
+  brand,
+}) {
   const nav = useNavigate();
+  const ref = useRef(null);
   const style = color ? { "--acc": color, background: color } : undefined;
+  const author = typeof meta === "string" ? meta.trim() : "";
+
+  // Publica el alto real del encabezado (--hdr-h) para que las barras pegajosas
+  // (como la del tono) queden justo debajo, sin huecos ni solapes.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const publish = () =>
+      root.style.setProperty("--hdr-h", `${el.offsetHeight}px`);
+    publish();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", publish);
+      return () => {
+        window.removeEventListener("resize", publish);
+        root.style.removeProperty("--hdr-h");
+      };
+    }
+    const ro = new ResizeObserver(publish);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--hdr-h");
+    };
+  }, [title, subtitle, author, back, brand]);
 
   if (brand)
     return (
-      <header className="top has-brand" style={style}>
+      <header className="top has-brand" style={style} ref={ref}>
         <Brand size={64} />
         <div className="hd-side">
           <h1>{title}</h1>
@@ -22,14 +58,27 @@ export default function PageHeader({ title, subtitle, back, color, brand }) {
     );
 
   return (
-    <header className="top" style={style}>
+    <header className="top" style={style} ref={ref}>
       {back && (
         <button className="back" onClick={() => nav(-1)}>
           ‹ Volver
         </button>
       )}
       <h1>{title}</h1>
-      {subtitle && <p>{subtitle}</p>}
+      {author ? (
+        <p className="hd-sub">
+          {subtitle && <span className="hd-sub-main">{subtitle}</span>}
+          <span
+            className="hd-meta"
+            title={`Autor: ${author}`}
+            aria-label={`Autor: ${author}`}
+          >
+            {author}
+          </span>
+        </p>
+      ) : (
+        subtitle && <p>{subtitle}</p>
+      )}
     </header>
   );
 }

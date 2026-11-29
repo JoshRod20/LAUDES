@@ -10,12 +10,20 @@ import "./styles/agenda.css";
 import "./styles/responsive.css";
 import "./styles/nav.css";
 import "./styles/brand.css";
+import "./styles/header.css";
+import "./styles/lyrics.css";
+import "./styles/motion.css";
 import "./styles/print.css";
+import "./styles/typography.css";
+import "./styles/palettes.css"; // SIEMPRE al final
 import App from "./App";
-import { applyStoredTheme } from "./hooks/useTheme";
+import { applyStoredTheme, applyStoredPalette } from "./hooks/useTheme";
+import { applyStoredTypography } from "./lib/typography";
 import { captureInstallPrompt } from "./hooks/useInstall";
 
 applyStoredTheme();
+applyStoredPalette();
+applyStoredTypography();
 captureInstallPrompt();
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

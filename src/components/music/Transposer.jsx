@@ -3,10 +3,11 @@ import { keyName, semitones, shiftKey } from "../../lib/music";
 import MediaIcon from "./MediaIcon";
 
 /**
- * Barra del tono: − tono + ↺ y, a la derecha, los botones de audio / video del canto.
+ * Barra del tono: − tono + ↺ y, a la derecha, los botones de audio / video del canto y el de pantalla completa.
  *  media    [{ id, role, media }]  (media = resultado de mediaOf); el icono depende del tipo de enlace
  *  openId   id del que está abierto en el reproductor
  *  onMedia  recibe el id al tocar un botón (abre o cierra el reproductor)
+ *  onFullscreen  si se pasa, muestra el icono de pantalla completa al final de los botones de la derecha
  */
 export default function Transposer({
   song,
@@ -15,6 +16,7 @@ export default function Transposer({
   media = [],
   openId,
   onMedia,
+  onFullscreen,
 }) {
   const [notation] = useNotation();
   const d = semitones(song.key, current);
@@ -45,7 +47,7 @@ export default function Transposer({
       >
         ↺
       </button>
-      {media.length > 0 && (
+      {(media.length > 0 || onFullscreen) && (
         <div className="tools-media">
           {media.map((m) => (
             <button
@@ -60,6 +62,29 @@ export default function Transposer({
               <MediaIcon kind={m.media.kind} />
             </button>
           ))}
+          {onFullscreen && (
+            <button
+              type="button"
+              className="mbtn"
+              aria-label="Ver el canto en pantalla completa"
+              title="Pantalla completa"
+              onClick={onFullscreen}
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" />
+              </svg>
+            </button>
+          )}
         </div>
       )}
     </div>

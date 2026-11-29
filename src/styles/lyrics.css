@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Letra con acordes: palabras que no se cortan + formato de párrafo
+   y barra de formato del editor de cantos
+   ========================================================================== */
+
+/* Una palabra (o varias partes de una palabra con acordes en medio) no se parte al cambiar de renglón */
+.lyr .wd {
+  display: inline-flex;
+  align-items: flex-end;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+/* Justificado: el espacio sobrante se reparte entre las palabras; el último renglón queda natural */
+.lyr .ln.just {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.lyr .ln.just .wd {
+  flex: 1 1 auto;
+}
+.lyr .ln.just::after {
+  content: "";
+  flex: 1000 1 0;
+}
+
+/* Interlineado de una línea (--lh lo pone la propia línea) */
+.lyr .ln.lh {
+  line-height: var(--lh);
+}
+.lyr .ln.lh .tx {
+  min-height: calc(var(--lh) * 1em);
+}
+
+/* ---------- Barra de formato del editor ---------- */
+.fmtbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 4px;
+  margin: 6px 0;
+  padding: 6px;
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  background: var(--sf);
+}
+.fmtbar .grp {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 6px;
+  margin-right: 2px;
+  border-right: 1px solid var(--ln);
+}
+.fmtbar .grp:last-child {
+  border-right: 0;
+  padding-right: 0;
+  margin-right: 0;
+}
+.fmtbar button,
+.fmtbar select {
+  min-width: 38px;
+  height: 36px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tx);
+  font:
+    600 0.95rem Figtree,
+    sans-serif;
+  cursor: pointer;
+  width: auto;
+}
+.fmtbar button:hover,
+.fmtbar select:hover {
+  background: var(--ln);
+}
+.fmtbar button:active {
+  background: var(--ln);
+}
+.fmtbar button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--acc) 16%, transparent);
+  border-color: var(--acc);
+  color: var(--ch, var(--acc));
+}
+.fmtbar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.fmtbar .sz {
+  min-width: 58px;
+  border-color: var(--ln);
+  font-variant-numeric: tabular-nums;
+}
+.fmtbar select {
+  border-color: var(--ln);
+  padding-right: 4px;
+}
+.fmtbar svg {
+  display: block;
+  margin: auto;
+}
+/* En el formulario de pantalla ancha los campos usan el fondo de la página */
+.shell form .fmtbar button,
+.shell form .fmtbar select {
+  background: transparent;
+}
+.shell form .fmtbar {
+  background: var(--sf);
+}

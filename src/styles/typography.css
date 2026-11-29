@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Tamaño y tipo de letra de toda la app (Ajustes → Apariencia)
+   Va al final de los estilos para poder ajustar lo que tenía medidas fijas.
+   ========================================================================== */
+
+:root {
+  --text-scale: 1;
+}
+
+/* Tamaño: todo está en rem, así que basta con escalar la base */
+html {
+  font-size: calc(100% * var(--text-scale));
+}
+/* El cuerpo tenía 16px fijos: ahora sigue la base */
+body {
+  font-size: 1rem;
+}
+
+/* Tipo de fuente: solo si la persona eligió una distinta de la original.
+   El cuadro donde se escriben los acordes conserva su letra de ancho fijo. */
+html[data-font] *:not(textarea) {
+  font-family: var(--font-app) !important;
+}
+
+/* Medidas fijas que dependían del tamaño original */
+#root {
+  padding-bottom: calc(84px * var(--text-scale));
+}
+/* Barras pegajosas: quedan justo debajo del encabezado real (mide PageHeader) */
+@media (min-width: 768px) {
+  .tools {
+    top: calc(env(safe-area-inset-top, 0px) + var(--hdr-h, 82px) + 6px);
+  }
+}
+@media (min-width: 1100px) {
+  .home-side,
+  .editsplit .preview {
+    top: calc(env(safe-area-inset-top, 0px) + var(--hdr-h, 82px) + 24px);
+  }
+  .editsplit .preview {
+    max-height: calc(100vh - var(--hdr-h, 82px) - 48px);
+  }
+}
+
+/* El PDF no cambia con el tamaño de la app */
+@media print {
+  html {
+    font-size: 100% !important;
+  }
+}
+
+/* ---------- Controles de Ajustes ---------- */
+.stepper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+}
+.stepper button {
+  min-width: 40px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tx);
+  font-weight: 700;
+  cursor: pointer;
+}
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.stepper button:not(:disabled):active {
+  background: var(--ln);
+}
+.stepper .val {
+  min-width: 56px;
+  color: var(--mu);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stepper .val:not(:disabled) {
+  color: var(--ch, var(--acc));
+}
+.card.set select.pick {
+  flex: none;
+  width: auto;
+  max-width: 55%;
+  margin: 0;
+  padding: 8px 10px;
+}
+.font-preview {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--ln);
+  border-radius: 10px;
+  color: var(--tx);
+}
+.font-preview b {
+  display: block;
+  font-size: 1.15rem;
+}

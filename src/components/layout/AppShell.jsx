@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import BottomNav, { tabIndexOf } from "./BottomNav";
 import { useData } from "../../context/DataContext";
+import useReveal from "../../hooks/useReveal";
 
 /**
  * Estructura de la app: el menú (flotante abajo en el celular, a la izquierda en la computadora)
@@ -12,6 +13,7 @@ import { useData } from "../../context/DataContext";
 export default function AppShell() {
   const { error } = useData();
   const { pathname } = useLocation();
+  const pageRef = useRef(null);
 
   // Dirección de la animación según la pestaña de la que se viene (se calcula al cambiar de ruta)
   const [st, setSt] = useState({
@@ -42,9 +44,12 @@ export default function AppShell() {
       window.scrollTo(0, 0);
   }, [pathname]);
 
+  // Las tarjetas de cada pantalla aparecen con animación (y al llegar a ellas con el scroll)
+  useReveal(pageRef, st.path);
+
   return (
     <div className="shell">
-      <div key={st.path} className={`page page-${st.dir}`}>
+      <div key={st.path} ref={pageRef} className={`page page-${st.dir}`}>
         <Outlet />
       </div>
       {error && (

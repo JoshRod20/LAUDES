@@ -5,6 +5,7 @@ import NotFound from "../components/layout/NotFound";
 import ChordSheet from "../components/music/ChordSheet";
 import NotationToggle from "../components/music/NotationToggle";
 import MediaPlayer from "../components/music/MediaPlayer";
+import SongFullscreen from "../components/music/SongFullscreen";
 import Transposer from "../components/music/Transposer";
 import ActionBar from "../components/ui/ActionBar";
 import { useAuth } from "../context/AuthContext";
@@ -39,12 +40,47 @@ export default function SongPage() {
   const song = getSong(songId);
   const agendaId = params.get("a");
   const ix = params.get("i");
+  const fs = params.get("fs") === "1"; // canto en pantalla completa (va en la dirección para que sobreviva al cambiar de canto)
+
+  const setFs = (on) =>
+    setParams(
+      (p) => {
+        const n = new URLSearchParams(p);
+        if (on) n.set("fs", "1");
+        else n.delete("fs");
+        return n;
+      },
+      { replace: true },
+    );
+  const openFs = () => {
+    setFs(true);
+    // Donde el navegador lo permite, además ocupa toda la pantalla del dispositivo
+    try {
+      document.documentElement.requestFullscreen?.()?.catch?.(() => {});
+    } catch {
+      /* la vista de pantalla completa de la app es suficiente */
+    }
+  };
+  const closeFs = () => {
+    setFs(false);
+    if (document.fullscreenElement)
+      document.exitFullscreen?.()?.catch?.(() => {});
+  };
 
   // Al pasar a otro canto, la pantalla vuelve al inicio.
   useEffect(() => {
     window.scrollTo(0, 0);
     setOpenId(null); // el reproductor se cierra al cambiar de canto
   }, [songId, ix]);
+  // Si se sale de la pantalla completa del dispositivo (tecla Esc, gesto), se cierra también la vista
+  useEffect(() => {
+    if (!fs) return;
+    const onChange = () => {
+      if (!document.fullscreenElement) setFs(false);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, [fs]); // eslint-disable-line react-hooks/exhaustive-deps
   // La barra anterior/siguiente se coloca justo encima del menú inferior (solo en el celular:
   // en tablet y computadora el menú es lateral y no ocupa la parte de abajo).
   useLayoutEffect(() => {
@@ -84,7 +120,7 @@ export default function SongPage() {
 
   const go = (x) =>
     nav(
-      `/canto/${x.songId}?k=${encodeURIComponent(x.key || x.song.key)}&a=${encodeURIComponent(agenda.id)}&i=${x.ix}`,
+      `/canto/${x.songId}?k=${encodeURIComponent(x.key || x.song.key)}&a=${encodeURIComponent(agenda.id)}&i=${x.ix}${fs ? "&fs=1" : ""}`,
       { replace: true },
     );
 
@@ -104,6 +140,7 @@ export default function SongPage() {
     <Page
       title={moment ? `${moment}: ${song.title}` : song.title}
       subtitle={`Tono original: ${keyName(song, song.key, notation)}`}
+      meta={song.author}
       back
     >
       <Transposer
@@ -112,6 +149,7 @@ export default function SongPage() {
         media={sources}
         openId={playing?.id}
         onMedia={(id) => setOpenId((cur) => (cur === id ? null : id))}
+        onFullscreen={openFs}
         onChange={(key) =>
           setParams(
             (p) => {
@@ -181,9 +219,22 @@ export default function SongPage() {
                 type="button"
                 disabled={!prev}
                 onClick={() => go(prev)}
+                title="Canto anterior"
                 aria-label={prev ? `Anterior: ${prev.song.title}` : "Anterior"}
               >
-                ‹ Anterior
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M15 5l-7 7 7 7" />
+                </svg>
               </button>
               <span className="songnav-pos">
                 {pos + 1} de {list.length}
@@ -192,15 +243,43 @@ export default function SongPage() {
                 type="button"
                 disabled={!next}
                 onClick={() => go(next)}
+                title="Canto siguiente"
                 aria-label={
                   next ? `Siguiente: ${next.song.title}` : "Siguiente"
                 }
               >
-                Siguiente ›
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
               </button>
             </div>
           </div>
         </>
+      )}
+
+      {fs && (
+        <SongFullscreen
+          song={song}
+          current={current}
+          steps={semitones(song.key, current)}
+          capo={capo}
+          moment={moment}
+          pos={pos}
+          total={list.length}
+          onPrev={prev ? () => go(prev) : null}
+          onNext={next ? () => go(next) : null}
+          onClose={closeFs}
+        />
       )}
     </Page>
   );

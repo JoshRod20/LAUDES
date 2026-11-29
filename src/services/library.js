@@ -19,6 +19,7 @@ const copyOf = (s, categoryId, subId) => ({
   subId,
   audioUrl: s.audioUrl || "",
   videoUrl: s.videoUrl || "",
+  author: s.author || "",
   lyrics: s.lyrics || "",
   createdAt: Date.now(),
 });

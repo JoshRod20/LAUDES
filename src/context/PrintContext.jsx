@@ -17,7 +17,7 @@ export function PrintProvider({ children }) {
     // El nombre del PDF que se guarda sale del título de la página
     const prevTitle = document.title;
     document.title =
-      sheets.length === 1 ? `${sheets[0].song.title} · LAUDATIO` : "LAUDATIO";
+      sheets.length === 1 ? `${sheets[0].song.title} · LAUDES` : "LAUDES";
     const t = setTimeout(() => window.print(), 300);
     return () => {
       clearTimeout(t);

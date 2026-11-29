@@ -64,7 +64,7 @@ export default function BottomNav() {
 
   return (
     <nav id="nav" aria-label="Menú principal">
-      <span className="brand" role="img" aria-label="LAUDATIO">
+      <span className="brand" role="img" aria-label="LAUDES">
         <Brand size={44} />
       </span>
       <div style={{ "--i": last.current, "--n": TABS.length }}>

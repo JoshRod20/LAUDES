@@ -1,8 +1,8 @@
 {
-  "name": "laudatio",
+  "name": "laudes",
   "private": true,
   "version": "1.1.0",
-  "description": "LAUDATIO: agendas, cancionero y calendario del coro (PWA)",
+  "description": "LAUDES: agendas, cancionero, actividades y avisos del coro (PWA)",
   "type": "module",
   "scripts": {
     "dev": "vite",

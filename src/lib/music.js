@@ -1,3 +1,4 @@
+import { stripHeads } from "./lyricFormat";
 import { getNotation } from "./notation";
 
 /* ───────────────────────── Notas y tonos ───────────────────────── */
@@ -147,7 +148,7 @@ export const keyName = (song, k, notation = getNotation()) => {
 /* ───────────────────────── Letra con acordes ───────────────────────── */
 
 export const stripChords = (t) =>
-  String(t || "")
+  stripHeads(t)
     .replace(/\[[^\]]*\]/g, "")
     .replace(/\*\*|__/g, "");
 

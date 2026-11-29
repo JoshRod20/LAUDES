@@ -1,0 +1,431 @@
+/* ==========================================================================
+   Paletas de color (temas) de LAUDATIO
+   - Sin paleta elegida ("Predeterminado") la app se ve igual que siempre:
+     claro y oscuro de tokens.css / nav.css. Este archivo no toca nada en ese caso.
+   - Con paleta, <html data-palette="..."> define sus colores para modo claro (--l-*)
+     y modo oscuro (--d-*); abajo se aplican según el modo (sistema o elegido).
+   - IMPORTAR AL FINAL en main.jsx, después de typography.css.
+   ========================================================================== */
+
+/* Valores por defecto de los dos tokens nuevos (no cambian nada sin paleta):
+   --on-acc = color del texto/iconos que van SOBRE el color de acento
+   --acc-tx = color de acento cuando se usa como TEXTO sobre una tarjeta */
+:root {
+  --on-acc: #fff;
+  --acc-tx: var(--acc);
+}
+
+/* Virgen de la Luz (azul y blanco) */
+:root[data-palette="azul"] {
+  --l-bg: #f2f7fc;
+  --l-sf: #ffffff;
+  --l-tx: #10243a;
+  --l-mu: #52667d;
+  --l-ln: #d5e2f0;
+  --l-acc: #1e5aa8;
+  --l-on: #ffffff;
+  --l-ch: #1e5aa8;
+  --l-at: #1e5aa8;
+  --l-shadow: rgba(20, 50, 100, 0.28);
+  --l-pa: color-mix(in srgb, var(--acc) 38%, rgba(255, 255, 255, 0.28));
+  --l-pb: color-mix(in srgb, var(--acc) 18%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #0a1626;
+  --d-sf: #12233a;
+  --d-tx: #eaf3ff;
+  --d-mu: #9db3cc;
+  --d-ln: #22395a;
+  --d-acc: #2f6fc4;
+  --d-on: #ffffff;
+  --d-ch: #8dbbff;
+  --d-at: #8dbbff;
+  --d-shadow: rgba(0, 0, 0, 0.6);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #9cc4ff);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(22, 40, 68, 0.66);
+  --d-gb: rgba(8, 16, 30, 0.58);
+}
+
+/* Bandera católica (amarillo y blanco) */
+:root[data-palette="vaticano"] {
+  --l-bg: #fffdf6;
+  --l-sf: #ffffff;
+  --l-tx: #2a2205;
+  --l-mu: #6b6038;
+  --l-ln: #ede3be;
+  --l-acc: #f2c230;
+  --l-on: #2a2205;
+  --l-ch: #8a6400;
+  --l-at: #8a6400;
+  --l-shadow: rgba(110, 80, 0, 0.26);
+  --l-pa: color-mix(in srgb, var(--acc) 55%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 30%, rgba(255, 255, 255, 0.06));
+  --l-nav: #2a2205;
+
+  --d-bg: #14110a;
+  --d-sf: #1f1b10;
+  --d-tx: #fff8e1;
+  --d-mu: #bdb28a;
+  --d-ln: #3a3218;
+  --d-acc: #e3b520;
+  --d-on: #1e1700;
+  --d-ch: #f5d060;
+  --d-at: #f5d060;
+  --d-shadow: rgba(0, 0, 0, 0.6);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #ffe58a);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(44, 38, 20, 0.66);
+  --d-gb: rgba(20, 16, 6, 0.58);
+}
+
+/* Cuaresma (morado y negro) */
+:root[data-palette="cuaresma"] {
+  --l-bg: #f5f2f8;
+  --l-sf: #ffffff;
+  --l-tx: #0e0b12;
+  --l-mu: #5e5668;
+  --l-ln: #ddd6e6;
+  --l-acc: #3e1f63;
+  --l-on: #ffffff;
+  --l-ch: #3e1f63;
+  --l-at: #3e1f63;
+  --l-shadow: rgba(30, 10, 60, 0.3);
+  --l-pa: color-mix(in srgb, var(--acc) 38%, rgba(255, 255, 255, 0.28));
+  --l-pb: color-mix(in srgb, var(--acc) 18%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #050407;
+  --d-sf: #120e18;
+  --d-tx: #f1ecf6;
+  --d-mu: #a79db5;
+  --d-ln: #2b2336;
+  --d-acc: #5b2e91;
+  --d-on: #ffffff;
+  --d-ch: #c8a8f0;
+  --d-at: #c8a8f0;
+  --d-shadow: rgba(0, 0, 0, 0.7);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #b79cf0);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(30, 22, 42, 0.66);
+  --d-gb: rgba(6, 4, 10, 0.58);
+}
+
+/* Minimalista (negro y blanco) */
+:root[data-palette="minimal"] {
+  --l-bg: #ffffff;
+  --l-sf: #f6f6f6;
+  --l-tx: #0a0a0a;
+  --l-mu: #5a5a5a;
+  --l-ln: #e2e2e2;
+  --l-acc: #111111;
+  --l-on: #ffffff;
+  --l-ch: #111111;
+  --l-at: #111111;
+  --l-shadow: rgba(0, 0, 0, 0.22);
+  --l-pa: color-mix(in srgb, var(--acc) 22%, rgba(255, 255, 255, 0.4));
+  --l-pb: color-mix(in srgb, var(--acc) 10%, rgba(255, 255, 255, 0.08));
+  --l-nav: var(--ch);
+
+  --d-bg: #000000;
+  --d-sf: #111111;
+  --d-tx: #f5f5f5;
+  --d-mu: #a0a0a0;
+  --d-ln: #2a2a2a;
+  --d-acc: #f5f5f5;
+  --d-on: #0a0a0a;
+  --d-ch: #ffffff;
+  --d-at: #f5f5f5;
+  --d-shadow: rgba(0, 0, 0, 0.7);
+  --d-pa: color-mix(in srgb, var(--acc) 85%, #ffffff);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(28, 28, 28, 0.66);
+  --d-gb: rgba(0, 0, 0, 0.58);
+}
+
+/* Rosa pastel */
+:root[data-palette="rosa"] {
+  --l-bg: #fff5f8;
+  --l-sf: #ffffff;
+  --l-tx: #3a1f2b;
+  --l-mu: #7c5a69;
+  --l-ln: #f6d9e4;
+  --l-acc: #f2a7c3;
+  --l-on: #4a1730;
+  --l-ch: #b03a6b;
+  --l-at: #b03a6b;
+  --l-shadow: rgba(150, 50, 90, 0.24);
+  --l-pa: color-mix(in srgb, var(--acc) 55%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 30%, rgba(255, 255, 255, 0.06));
+  --l-nav: #4a1730;
+
+  --d-bg: #1c1118;
+  --d-sf: #2a1a23;
+  --d-tx: #ffeff5;
+  --d-mu: #d3a9bb;
+  --d-ln: #43293a;
+  --d-acc: #e88aae;
+  --d-on: #2a0f1c;
+  --d-ch: #ffb6cf;
+  --d-at: #ffb6cf;
+  --d-shadow: rgba(0, 0, 0, 0.6);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #ffd0e2);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(56, 34, 46, 0.66);
+  --d-gb: rgba(24, 14, 20, 0.58);
+}
+
+/* Carmesí (rojo carmesí, negro y plata) */
+:root[data-palette="carmesi"] {
+  --l-bg: #f6f2f2;
+  --l-sf: #ffffff;
+  --l-tx: #111211;
+  --l-mu: #4f4a4c;
+  --l-ln: #e3dadb;
+  --l-acc: #a71147;
+  --l-on: #ffffff;
+  --l-ch: #a71147;
+  --l-at: #a71147;
+  --l-shadow: rgba(90, 10, 40, 0.28);
+  --l-pa: color-mix(in srgb, var(--acc) 38%, rgba(255, 255, 255, 0.28));
+  --l-pb: color-mix(in srgb, var(--acc) 18%, rgba(255, 255, 255, 0.06));
+  --l-nav: var(--ch);
+
+  --d-bg: #111211;
+  --d-sf: #1d1619;
+  --d-tx: #e8e4e4;
+  --d-mu: #b0a8ab;
+  --d-ln: #411024;
+  --d-acc: #a71147;
+  --d-on: #ffffff;
+  --d-ch: #ff86ab;
+  --d-at: #ff86ab;
+  --d-shadow: rgba(0, 0, 0, 0.65);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #ff86ab);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(40, 22, 30, 0.66);
+  --d-gb: rgba(14, 8, 11, 0.58);
+}
+
+/* Fuego (naranja, amarillo y morado) */
+:root[data-palette="fuego"] {
+  --l-bg: #fff8f1;
+  --l-sf: #ffffff;
+  --l-tx: #2a1204;
+  --l-mu: #6b4a38;
+  --l-ln: #f6dfcb;
+  --l-acc: #f7914d;
+  --l-on: #2a1204;
+  --l-ch: #b3330f;
+  --l-at: #b3330f;
+  --l-shadow: rgba(140, 60, 10, 0.26);
+  --l-pa: color-mix(in srgb, var(--acc) 55%, rgba(255, 255, 255, 0.3));
+  --l-pb: color-mix(in srgb, var(--acc) 30%, rgba(255, 255, 255, 0.06));
+  --l-nav: #2a1204;
+
+  --d-bg: #1a0d2b;
+  --d-sf: #26163c;
+  --d-tx: #fff6d6;
+  --d-mu: #cdb9df;
+  --d-ln: #4b1785;
+  --d-acc: #f7914d;
+  --d-on: #2a1204;
+  --d-ch: #fbf395;
+  --d-at: #fbf395;
+  --d-shadow: rgba(0, 0, 0, 0.65);
+  --d-pa: color-mix(in srgb, var(--acc) 80%, #ffd0a8);
+  --d-pb: var(--acc);
+  --d-nav: var(--on-acc);
+  --d-ga: rgba(46, 28, 70, 0.66);
+  --d-gb: rgba(20, 10, 32, 0.58);
+}
+
+/* ---- Aplicación: modo claro ---- */
+:root[data-palette] {
+  --bg: var(--l-bg);
+  --sf: var(--l-sf);
+  --tx: var(--l-tx);
+  --mu: var(--l-mu);
+  --ln: var(--l-ln);
+  --acc: var(--l-acc);
+  --on-acc: var(--l-on);
+  --ch: var(--l-ch);
+  --acc-tx: var(--l-at);
+  --glass-shadow: var(--l-shadow);
+  --pill-a: var(--l-pa);
+  --pill-b: var(--l-pb);
+  --nav-on: var(--l-nav);
+}
+
+/* ---- Aplicación: modo oscuro (sistema oscuro y sin elegir "Claro") ---- */
+@media (prefers-color-scheme: dark) {
+  :root[data-palette]:not([data-theme="light"]) {
+    --bg: var(--d-bg);
+    --sf: var(--d-sf);
+    --tx: var(--d-tx);
+    --mu: var(--d-mu);
+    --ln: var(--d-ln);
+    --acc: var(--d-acc);
+    --on-acc: var(--d-on);
+    --ch: var(--d-ch);
+    --acc-tx: var(--d-at);
+    --glass-shadow: var(--d-shadow);
+    --pill-a: var(--d-pa);
+    --pill-b: var(--d-pb);
+    --nav-on: var(--d-nav);
+    --glass-a: var(--d-ga);
+    --glass-b: var(--d-gb);
+  }
+}
+
+/* ---- Aplicación: modo oscuro elegido a mano ---- */
+:root[data-palette][data-theme="dark"] {
+  --bg: var(--d-bg);
+  --sf: var(--d-sf);
+  --tx: var(--d-tx);
+  --mu: var(--d-mu);
+  --ln: var(--d-ln);
+  --acc: var(--d-acc);
+  --on-acc: var(--d-on);
+  --ch: var(--d-ch);
+  --acc-tx: var(--d-at);
+  --glass-shadow: var(--d-shadow);
+  --pill-a: var(--d-pa);
+  --pill-b: var(--d-pb);
+  --nav-on: var(--d-nav);
+  --glass-a: var(--d-ga);
+  --glass-b: var(--d-gb);
+}
+
+/* ==========================================================================
+   Texto sobre el acento: antes era #fff fijo; ahora usa --on-acc
+   (así el amarillo y el rosa pastel llevan texto oscuro y se leen bien).
+   ========================================================================== */
+header.top,
+header.top .lock,
+header.top .theme,
+.back,
+.btn,
+.chip.on,
+.addtabs button[aria-selected="true"],
+.segmented button.on,
+.notation-seg button.on,
+.tools .mbtn[aria-pressed="true"],
+.fs-top,
+.fs-nav button {
+  color: var(--on-acc);
+}
+.ap-play {
+  color: var(--on-acc) !important;
+}
+header.top .lock,
+header.top .theme,
+.fs-tools button {
+  background: color-mix(in srgb, var(--on-acc) 18%, transparent);
+  color: var(--on-acc);
+}
+header.top:has(.back) .back {
+  border-right-color: color-mix(in srgb, var(--on-acc) 28%, transparent);
+}
+
+/* Acento usado como texto sobre fondo de tarjeta: --acc-tx (más oscuro/claro según modo) */
+.songcard .song-ic,
+.songcard .skey,
+.songnav-in button,
+.sortrow.dragging > .grip,
+.msec.dragging > .sechead > .grip {
+  color: var(--acc-tx);
+}
+
+/* ==========================================================================
+   Selector de paleta (Ajustes → Apariencia)
+   ========================================================================== */
+.card.pal-card {
+  display: block;
+  cursor: default;
+}
+.pal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.pal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 6px;
+  background: var(--bg);
+  color: var(--tx);
+  border: 2px solid var(--ln);
+  border-radius: 14px;
+  font:
+    600 0.78rem Figtree,
+    sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+.pal[aria-pressed="true"] {
+  border-color: var(--acc-tx);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc-tx) 25%, transparent);
+}
+.pal .sw {
+  display: flex;
+  width: 58px;
+  height: 34px;
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.pal .sw i {
+  flex: 1;
+}
+/* ==========================================================================
+   Ajustes: tarjetas responsivas
+   ========================================================================== */
+.card.set {
+  flex-wrap: wrap;
+}
+.card.set .set-tx {
+  flex: 1 1 170px;
+}
+.card.set .pick {
+  max-width: 100%;
+}
+.font-preview {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.font-preview b {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .card.set > :not(.set-tx) {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+  .card.set .segmented,
+  .card.set .stepper {
+    display: flex;
+  }
+  .card.set .segmented button {
+    flex: 1;
+  }
+  .card.set .stepper .val {
+    flex: 1;
+  }
+  .card.set .btn {
+    width: 100%;
+  }
+  .pal-grid {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+}

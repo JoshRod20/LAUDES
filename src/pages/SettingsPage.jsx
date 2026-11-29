@@ -7,7 +7,9 @@ import { useToast } from "../context/ToastContext";
 import { resetSeen } from "../hooks/useFlash";
 import useInstall from "../hooks/useInstall";
 import useNotation from "../hooks/useNotation";
-import useTheme from "../hooks/useTheme";
+import useTheme, { PALETTES, usePalette } from "../hooks/useTheme";
+import { useFont, useTextScale } from "../hooks/useTypography";
+import { FONTS, TEXT_SCALE } from "../lib/typography";
 
 const VERSION = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "";
 
@@ -16,7 +18,10 @@ export default function SettingsPage() {
   const toast = useToast();
   const { isAdmin, logout } = useAuth();
   const [dark, , setTheme] = useTheme();
+  const [palette, setPalette] = usePalette();
   const [notation, setNotation] = useNotation();
+  const [scale, setScale] = useTextScale();
+  const [font, setFont] = useFont();
   const { installed, canInstall, ios, install } = useInstall();
 
   const doInstall = async () => {
@@ -53,7 +58,108 @@ export default function SettingsPage() {
             ]}
             onChange={setTheme}
           />
+          <div className="card pal-card">
+            <div className="set-tx">
+              <b>Paleta de colores</b>
+              <div className="mu">
+                Se combina con el modo claro u oscuro. Se recuerda en este
+                dispositivo.
+              </div>
+            </div>
+            <div
+              className="pal-grid"
+              role="group"
+              aria-label="Paleta de colores"
+            >
+              {PALETTES.map((p) => {
+                const [a, b] = dark
+                  ? [p.swatch[2], p.swatch[3]]
+                  : [p.swatch[0], p.swatch[1]];
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="pal"
+                    aria-pressed={palette === p.id}
+                    onClick={() => setPalette(p.id)}
+                  >
+                    <span className="sw" aria-hidden="true">
+                      <i style={{ background: a }} />
+                      <i style={{ background: b }} />
+                    </span>
+                    {p.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
+        <div className="card set">
+          <div className="set-tx">
+            <b>Tamaño de la letra</b>
+            <div className="mu">
+              De toda la app. Se recuerda en este dispositivo.
+            </div>
+          </div>
+          <div className="stepper" role="group" aria-label="Tamaño de la letra">
+            <button
+              type="button"
+              onClick={() => setScale(scale - TEXT_SCALE.step)}
+              disabled={scale <= TEXT_SCALE.min}
+              aria-label="Letra más pequeña"
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              className="val"
+              onClick={() => setScale(TEXT_SCALE.normal)}
+              disabled={scale === TEXT_SCALE.normal}
+              aria-label={
+                scale === TEXT_SCALE.normal
+                  ? "Tamaño normal"
+                  : `Tamaño ${scale}%. Tocar para volver al normal`
+              }
+              title={
+                scale === TEXT_SCALE.normal ? "" : "Volver al tamaño normal"
+              }
+            >
+              {scale}%
+            </button>
+            <button
+              type="button"
+              onClick={() => setScale(scale + TEXT_SCALE.step)}
+              disabled={scale >= TEXT_SCALE.max}
+              aria-label="Letra más grande"
+            >
+              A+
+            </button>
+          </div>
+        </div>
+        <div className="card set">
+          <div className="set-tx">
+            <b>Tipo de fuente</b>
+            <div className="mu">
+              Se aplica a toda la app, incluida la letra de los cantos.
+            </div>
+          </div>
+          <select
+            className="pick"
+            aria-label="Tipo de fuente"
+            value={font}
+            onChange={(e) => setFont(e.target.value)}
+          >
+            {FONTS.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <p className="font-preview" aria-hidden="true">
+          <b>Alabad al Señor</b>
+          Así se verá el texto de la app. 0123456789
+        </p>
         <div className="card set">
           <div className="set-tx">
             <b>Cifrado de acordes</b>
@@ -141,7 +247,7 @@ export default function SettingsPage() {
         <div className="card about">
           <Brand size={64} name={false} />
           <div className="set-tx">
-            <b>LAUDATIO</b>
+            <b>LAUDES</b>
             <div className="mu">Agendas, cancionero y calendario del coro.</div>
             {VERSION && <div className="mu">Versión {VERSION}</div>}
           </div>

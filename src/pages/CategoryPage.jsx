@@ -123,7 +123,7 @@ export default function CategoryPage() {
                   },
                 ]),
             {
-              icon: "song",
+              icon: "plus",
               label: "Agregar",
               full: "Agregar un canto o una subcarpeta ya registrados",
               to: `/admin/agregar-existente?cat=${cat.id}`,

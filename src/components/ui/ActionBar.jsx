@@ -31,6 +31,15 @@ const ICONS = {
       <path d="M9 18V6l8-2v8" />
       <circle cx="6.5" cy="18" r="2.5" />
       <path d="M17 15v5M14.5 17.5h5" />
+      full: (
+      <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" />
+      ),
+    </>
+  ),
+    plus: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 8.5v7M8.5 12h7" />
     </>
   ),
   pdf: (

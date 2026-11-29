@@ -1,4 +1,4 @@
-# LAUDATIO PWA (React + Vite + Firebase)
+# LAUDES PWA (React + Vite + Firebase)
 
 ## Estructura
 ```
