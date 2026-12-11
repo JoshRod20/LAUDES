@@ -52,13 +52,13 @@ const TABS = [
   ["/", "home", "Inicio"],
   ["/cancionero", "songs", "Cancionero"],
   ["/calendario", "calendar", "Calendario"],
-  ["/ajustes", "settings", "Ajustes"],
-  ["/admin/estadisticas", "stats", "Panel", true], // solo coordinador (siempre la última)
+  ["/admin/estadisticas", "stats", "Panel", true], // solo coordinador
+  ["/ajustes", "settings", "Ajustes"], // Ajustes siempre va al final
 ];
 
 /** Posición de la pestaña a la que pertenece una ruta (-1 si no es de ninguna, p. ej. un canto). */
-export const tabIndexOf = (pathname) =>
-  TABS.findIndex(([to]) => matchPath({ path: to, end: to === "/" }, pathname));
+export const tabIndexOf = (pathname, tabs = TABS) =>
+  tabs.findIndex(([to]) => matchPath({ path: to, end: to === "/" }, pathname));
 
 /**
  * Menú principal: barra flotante con indicador deslizante en el celular;
@@ -68,8 +68,7 @@ export default function BottomNav() {
   const { pathname } = useLocation();
   const { isAdmin } = useAuth();
   const tabs = TABS.filter(([, , , adminOnly]) => !adminOnly || isAdmin);
-  const at = tabIndexOf(pathname);
-  const idx = at < tabs.length ? at : -1; // las pestañas de coordinador van al final, así los índices coinciden
+  const idx = tabIndexOf(pathname, tabs); // posición entre las pestañas que se ven
   const last = useRef(0); // el indicador se queda en la última pestaña y se desvanece fuera de ellas
   if (idx >= 0) last.current = idx;
 
