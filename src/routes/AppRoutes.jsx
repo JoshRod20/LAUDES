@@ -19,6 +19,7 @@ import AgendaItemEditPage from "../pages/admin/AgendaItemEditPage";
 import EventFormPage from "../pages/admin/EventFormPage";
 import NoticeFormPage from "../pages/admin/NoticeFormPage";
 import AddExistingPage from "../pages/admin/AddExistingPage";
+import StatsPage from "../pages/admin/StatsPage";
 
 export default function AppRoutes() {
   return (
@@ -58,6 +59,7 @@ export default function AppRoutes() {
           />
           <Route path="evento/nuevo" element={<EventFormPage />} />
           <Route path="aviso/nuevo" element={<NoticeFormPage />} />
+          <Route path="estadisticas" element={<StatsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

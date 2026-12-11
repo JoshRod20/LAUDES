@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { matchPath, NavLink, useLocation } from "react-router-dom";
 import Brand from "../ui/Brand";
+import { useAuth } from "../../context/AuthContext";
 
 const P = {
   fill: "none",
@@ -32,6 +33,12 @@ const ICONS = {
       <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
     </>
   ),
+  stats: (
+    <>
+      <path d="M5 19.5V11M12 19.5V5M19 19.5v-6.5" />
+      <path d="M3.5 19.5h17" />
+    </>
+  ),
   settings: (
     <>
       <path d="M5 8h9M18 8h1M5 16h1M10 16h9" />
@@ -46,6 +53,7 @@ const TABS = [
   ["/cancionero", "songs", "Cancionero"],
   ["/calendario", "calendar", "Calendario"],
   ["/ajustes", "settings", "Ajustes"],
+  ["/admin/estadisticas", "stats", "Panel", true], // solo coordinador (siempre la última)
 ];
 
 /** Posición de la pestaña a la que pertenece una ruta (-1 si no es de ninguna, p. ej. un canto). */
@@ -58,7 +66,10 @@ export const tabIndexOf = (pathname) =>
  */
 export default function BottomNav() {
   const { pathname } = useLocation();
-  const idx = tabIndexOf(pathname);
+  const { isAdmin } = useAuth();
+  const tabs = TABS.filter(([, , , adminOnly]) => !adminOnly || isAdmin);
+  const at = tabIndexOf(pathname);
+  const idx = at < tabs.length ? at : -1; // las pestañas de coordinador van al final, así los índices coinciden
   const last = useRef(0); // el indicador se queda en la última pestaña y se desvanece fuera de ellas
   if (idx >= 0) last.current = idx;
 
@@ -67,12 +78,12 @@ export default function BottomNav() {
       <span className="brand" role="img" aria-label="LAUDES">
         <Brand size={44} />
       </span>
-      <div style={{ "--i": last.current, "--n": TABS.length }}>
+      <div style={{ "--i": last.current, "--n": tabs.length }}>
         <span
           className={`nav-pill${idx < 0 ? " off" : ""}`}
           aria-hidden="true"
         />
-        {TABS.map(([to, icon, label]) => (
+        {tabs.map(([to, icon, label]) => (
           <NavLink
             key={to}
             to={to}

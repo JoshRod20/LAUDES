@@ -218,6 +218,19 @@ export default function SettingsPage() {
 
       <section className="zone">
         <h2>{isAdmin ? "Sesión" : "Coordinador"}</h2>
+        {isAdmin && (
+          <div className="card set">
+            <div className="set-tx">
+              <b>Panel de estadísticas</b>
+              <div className="mu">
+                Cantos por categoría, momento y tiempo, uso en agendas y más.
+              </div>
+            </div>
+            <Button className="sm" to="/admin/estadisticas">
+              Abrir
+            </Button>
+          </div>
+        )}
         {isAdmin ? (
           <div className="card set">
             <div className="set-tx">
