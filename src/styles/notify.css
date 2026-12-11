@@ -470,3 +470,7 @@ header.top .back::after {
 .dlg-act.col .btn {
   width: 100%;
 }
+/* Interruptor dentro de la hoja de compartir */
+.sheet-tog {
+  margin: 2px 6px 8px;
+}

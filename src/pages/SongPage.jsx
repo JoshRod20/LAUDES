@@ -6,6 +6,7 @@ import ChordSheet from "../components/music/ChordSheet";
 import NotationToggle from "../components/music/NotationToggle";
 import MediaPlayer from "../components/music/MediaPlayer";
 import SongFullscreen from "../components/music/SongFullscreen";
+import SongShareSheet from "../components/music/SongShareSheet";
 import Transposer from "../components/music/Transposer";
 import ActionBar from "../components/ui/ActionBar";
 import { useAuth } from "../context/AuthContext";
@@ -37,6 +38,7 @@ export default function SongPage() {
     nav = useNavigate();
   const [notation] = useNotation();
   const [navH, setNavH] = useState(64);
+  const [shareOpen, setShareOpen] = useState(false);
   const [openId, setOpenId] = useState(null); // reproductor abierto: "audio" | "video" | null
   const song = getSong(songId);
   const agendaId = params.get("a");
@@ -193,6 +195,12 @@ export default function SongPage() {
             full: `Descargar PDF en ${keyName(song, current, notation)}`,
             onClick: () => print([{ song, key: current, capo }]),
           },
+          {
+            icon: "share",
+            label: "Compartir",
+            full: "Compartir canto",
+            onClick: () => setShareOpen(true),
+          },
           ...(isAdmin
             ? [
                 {
@@ -212,6 +220,17 @@ export default function SongPage() {
             : []),
         ]}
       />
+
+      {shareOpen && (
+        <SongShareSheet
+          song={song}
+          current={current}
+          steps={semitones(song.key, current)}
+          capo={capo}
+          notation={notation}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
 
       {pos >= 0 && list.length > 1 && (
         <>

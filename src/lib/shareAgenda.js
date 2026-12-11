@@ -71,7 +71,7 @@ function wrapText(ctx, text, firstX, nextX, maxX) {
 }
 
 /** Colores del tema que la persona tiene activo (modo claro/oscuro y paleta). */
-function themeColors() {
+export function themeColors() {
   const cs = getComputedStyle(document.documentElement);
   const v = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
   return {

@@ -7,7 +7,11 @@ import { useToast } from "../context/ToastContext";
 import { resetSeen } from "../hooks/useFlash";
 import useInstall from "../hooks/useInstall";
 import useNotation from "../hooks/useNotation";
-import useTheme, { PALETTES, PALETTE_GROUPS, usePalette } from "../hooks/useTheme";
+import useTheme, {
+  PALETTES,
+  PALETTE_GROUPS,
+  usePalette,
+} from "../hooks/useTheme";
 import { useFont, useTextScale } from "../hooks/useTypography";
 import { FONTS, TEXT_SCALE } from "../lib/typography";
 
@@ -66,37 +70,37 @@ export default function SettingsPage() {
                 dispositivo.
               </div>
             </div>
-                      {PALETTE_GROUPS.map(([g, name]) => (
-            <div key={g}>
-              <div className="pal-group">{name}</div>
-              <div
-                className="pal-grid"
-                role="group"
-                aria-label={`Paletas ${name}`}
-              >
-                {PALETTES.filter((p) => p.group === g).map((p) => {
-                  const [a, b] = dark
-                    ? [p.swatch[2], p.swatch[3]]
-                    : [p.swatch[0], p.swatch[1]];
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      className="pal"
-                      aria-pressed={palette === p.id}
-                      onClick={() => setPalette(p.id)}
-                    >
-                      <span className="sw" aria-hidden="true">
-                        <i style={{ background: a }} />
-                        <i style={{ background: b }} />
-                      </span>
-                      {p.label}
-                    </button>
-                  );
-                })}
+            {PALETTE_GROUPS.map(([g, name]) => (
+              <div key={g}>
+                <div className="pal-group">{name}</div>
+                <div
+                  className="pal-grid"
+                  role="group"
+                  aria-label={`Paletas ${name}`}
+                >
+                  {PALETTES.filter((p) => p.group === g).map((p) => {
+                    const [a, b] = dark
+                      ? [p.swatch[2], p.swatch[3]]
+                      : [p.swatch[0], p.swatch[1]];
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className="pal"
+                        aria-pressed={palette === p.id}
+                        onClick={() => setPalette(p.id)}
+                      >
+                        <span className="sw" aria-hidden="true">
+                          <i style={{ background: a }} />
+                          <i style={{ background: b }} />
+                        </span>
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
           </div>
         </div>
         <div className="card set">
@@ -218,6 +222,19 @@ export default function SettingsPage() {
 
       <section className="zone">
         <h2>{isAdmin ? "Sesión" : "Coordinador"}</h2>
+        {isAdmin && (
+          <div className="card set">
+            <div className="set-tx">
+              <b>Panel de estadísticas</b>
+              <div className="mu">
+                Cantos por categoría, momento y tiempo, uso en agendas y más.
+              </div>
+            </div>
+            <Button className="sm" to="/admin/estadisticas">
+              Abrir
+            </Button>
+          </div>
+        )}
         {isAdmin ? (
           <div className="card set">
             <div className="set-tx">
