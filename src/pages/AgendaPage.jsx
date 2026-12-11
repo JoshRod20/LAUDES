@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Page from "../components/layout/Page";
 import NotFound from "../components/layout/NotFound";
 import SortableMoments from "../components/agenda/SortableMoments";
 import SortableSongs from "../components/agenda/SortableSongs";
+import ShareSheet from "../components/agenda/ShareSheet";
 import ActionBar from "../components/ui/ActionBar";
 import Empty from "../components/ui/Empty";
 import { AGENDA_TYPES, COL, PART_LABEL } from "../config/constants";
@@ -30,6 +32,7 @@ export default function AgendaPage() {
     toast = useToast(),
     ask = useConfirm(),
     nav = useNavigate();
+  const [shareOpen, setShareOpen] = useState(false);
   const a = getAgenda(agendaId);
   if (!a) return <NotFound loading={loading} />;
   const parts = partsOf(a);
@@ -42,10 +45,23 @@ export default function AgendaPage() {
     }))
     .filter((i) => i.song);
 
-  const removeItem = (ix) =>
+  /** Quita un canto de la agenda (sigue en el cancionero), pidiendo confirmación. */
+  const removeItem = async (ix) => {
+    const it = items.find((i) => i.ix === ix);
+    if (
+      !(await ask({
+        title: "¿Quitar este canto de la agenda?",
+        message: it
+          ? `“${it.song.title}” se quita de esta agenda. Sigue en el cancionero.`
+          : "Sigue en el cancionero.",
+        confirmLabel: "Quitar",
+      }))
+    )
+      return;
     update(COL.agendas, a.id, {
       items: a.items.filter((_, n) => n !== ix),
     }).catch(() => toast("No se pudo quitar"));
+  };
   const reorder = (ixs) =>
     update(COL.agendas, a.id, { items: reorderGroup(a.items, ixs) }).catch(
       (e) => {
@@ -134,7 +150,7 @@ export default function AgendaPage() {
         capo: capoOf(i.song, i.capo),
       })),
     );
-    const del = async () => {
+  const del = async () => {
     if (
       !(await ask({
         title: "¿Eliminar esta agenda?",
@@ -202,6 +218,12 @@ export default function AgendaPage() {
                   full: "Descargar PDF de la agenda",
                   onClick: pdf,
                 },
+                {
+                  icon: "share",
+                  label: "Compartir",
+                  full: "Compartir agenda",
+                  onClick: () => setShareOpen(true),
+                },
               ]
             : []),
           ...(isAdmin
@@ -217,6 +239,9 @@ export default function AgendaPage() {
             : []),
         ]}
       />
+      {shareOpen && (
+        <ShareSheet agenda={a} onClose={() => setShareOpen(false)} />
+      )}
     </Page>
   );
 }

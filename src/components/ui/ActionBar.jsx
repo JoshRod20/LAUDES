@@ -61,6 +61,14 @@ const ICONS = {
       <path d="M10.5 9.5v5l4-2.5z" />
     </>
   ),
+  share: (
+    <>
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="17.5" cy="6" r="2.5" />
+      <circle cx="17.5" cy="18" r="2.5" />
+      <path d="M8.2 10.8l7-3.6M8.2 13.2l7 3.6" />
+    </>
+  ),
 };
 
 /** Fila de acciones minimalistas (icono + etiqueta corta). items: [{icon, label, full, to?, href?, onClick?, danger?}] (href abre un enlace externo en otra pestaña) */

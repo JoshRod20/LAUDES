@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/layout.css";
@@ -26,10 +26,13 @@ applyStoredTheme();
 applyStoredPalette();
 applyStoredTypography();
 captureInstallPrompt();
+
+// Enrutador de datos: permite avisar antes de salir de una pantalla con cambios sin guardar.
+// Una sola ruta comodín; las rutas de la app siguen en AppRoutes.jsx como siempre.
+const router = createBrowserRouter([{ path: "*", element: <App /> }]);
+
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <RouterProvider router={router} />
   </React.StrictMode>,
 );

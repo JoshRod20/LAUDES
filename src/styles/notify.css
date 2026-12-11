@@ -369,3 +369,104 @@ header.top .back::after {
 .pal-group + .pal-grid {
   margin-top: 8px;
 }
+
+/* ---- Hoja para compartir ---- */
+.sheet-back {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: dlg-fade 0.18s ease-out;
+}
+.sheet {
+  width: min(480px, 100%);
+  padding: 10px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--sf);
+  color: var(--tx);
+  border: 1px solid var(--ln);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -16px 48px -12px rgba(0, 0, 0, 0.5);
+  animation: sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (min-width: 768px) {
+  .sheet-back {
+    align-items: center;
+  }
+  .sheet {
+    border: 1px solid var(--ln);
+    border-radius: 22px;
+  }
+}
+.sheet-grab {
+  width: 40px;
+  height: 4px;
+  margin: 2px auto 12px;
+  border-radius: 4px;
+  background: var(--ln);
+}
+.sheet h3 {
+  margin: 0 0 6px 6px;
+  font-size: 1.05rem;
+}
+.sheet-opt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 11px 8px;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sheet-opt:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tx) 6%, transparent);
+}
+.sheet-opt:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.sheet-opt .ntf-ic {
+  width: 40px;
+  height: 40px;
+}
+.sheet-opt b {
+  display: block;
+}
+.sheet-opt .d {
+  display: block;
+  color: var(--mu);
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+.sheet-x {
+  width: 100%;
+  margin-top: 8px;
+}
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@media print {
+  .sheet-back {
+    display: none !important;
+  }
+}
+/* Diálogo con 3 opciones: los botones van uno debajo del otro */
+.dlg-act.col {
+  flex-direction: column;
+}
+.dlg-act.col .btn {
+  width: 100%;
+}

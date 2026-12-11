@@ -10,6 +10,7 @@ import { COL } from "../../config/constants";
 import { useData } from "../../context/DataContext";
 import { useToast } from "../../context/ToastContext";
 import useForm from "../../hooks/useForm";
+import useUnsavedGuard from "../../hooks/useUnsavedGuard"; // CAMBIOS SIN GUARDAR
 import { isOther } from "../../lib/category";
 import {
   INDENT,
@@ -123,6 +124,10 @@ function SongForm({ song }) {
     videoUrl: song?.videoUrl || "",
     lyrics: song?.lyrics || "",
   });
+
+  // CAMBIOS SIN GUARDAR: se compara con lo que había al abrir la pantalla.
+  const [start] = useState(() => JSON.stringify(v));
+  const dirty = JSON.stringify(v) !== start;
 
   const lyrRef = useRef(null);
   const previewLyrics = useDeferredValue(v.lyrics);
@@ -301,23 +306,31 @@ function SongForm({ song }) {
   const legacy = !!song && !song.subId;
   const needsSub = !!category && !direct;
 
-  const submit = async (e) => {
-    e.preventDefault();
+  /** CAMBIOS SIN GUARDAR: valida y guarda. Devuelve true si se guardó. No navega. */
+  const persist = async () => {
+    if (!v.title.trim() || !v.lyrics.trim()) {
+      toast("Escribe el título y la letra");
+      return false;
+    }
 
-    if (!v.title.trim() || !v.lyrics.trim())
-      return toast("Escribe el título y la letra");
+    if (!category) {
+      toast("Elige la categoría del canto");
+      return false;
+    }
 
-    if (!category) return toast("Elige la categoría del canto");
-
-    if (needsSub && !v.subId && !legacy)
-      return toast(
+    if (needsSub && !v.subId && !legacy) {
+      toast(
         subs.length
           ? "Elige la subcarpeta del canto"
           : "Esta categoría aún no tiene subcarpetas. Crea una primero",
       );
+      return false;
+    }
 
-    if (!isHttpUrl(v.audioUrl.trim()) || !isHttpUrl(v.videoUrl.trim()))
-      return toast("Los enlaces deben empezar con http");
+    if (!isHttpUrl(v.audioUrl.trim()) || !isHttpUrl(v.videoUrl.trim())) {
+      toast("Los enlaces deben empezar con http");
+      return false;
+    }
 
     const data = {
       title: v.title.trim(),
@@ -338,9 +351,21 @@ function SongForm({ song }) {
         : await create(COL.songs, data);
 
       toast("Canto guardado");
-      nav(-1);
+      return true;
     } catch {
       toast("No se pudo guardar");
+      return false;
+    }
+  };
+
+  // CAMBIOS SIN GUARDAR: aviso al salir con cambios (Guardar / Descartar / Seguir editando).
+  const { allowLeave } = useUnsavedGuard(dirty, persist);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (await persist()) {
+      allowLeave();
+      nav(-1);
     }
   };
 

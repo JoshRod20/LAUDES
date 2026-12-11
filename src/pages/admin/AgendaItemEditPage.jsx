@@ -10,6 +10,7 @@ import ToneCapo from "../../components/agenda/ToneCapo";
 import { AGENDA_TYPES, COL, MOMENTS, PART_LABEL } from "../../config/constants";
 import { useData } from "../../context/DataContext";
 import { useToast } from "../../context/ToastContext";
+import useUnsavedGuard from "../../hooks/useUnsavedGuard"; // CAMBIOS SIN GUARDAR
 import { itemPart, momentOf, partsOf } from "../../lib/agenda";
 import { capoOf, keyName, toSharp } from "../../lib/music";
 import { byTitle, filterSongs } from "../../lib/text";
@@ -46,6 +47,12 @@ function ItemForm({ agenda, index, item }) {
   const [f, setF] = useState({ cat: "", sub: "", q: "" });
   const [busy, setBusy] = useState(false);
 
+  // CAMBIOS SIN GUARDAR: se compara con lo que había al abrir la pantalla.
+  const [start] = useState(() =>
+    JSON.stringify({ songId, part, moment, key, capo }),
+  );
+  const dirty = JSON.stringify({ songId, part, moment, key, capo }) !== start;
+
   const set = (k, val) =>
     setF((p) => ({ ...p, [k]: val, ...(k === "cat" ? { sub: "" } : {}) }));
   const on = (k) => (e) => set(k, e.target.value);
@@ -73,8 +80,9 @@ function ItemForm({ agenda, index, item }) {
   );
   const list = all.slice(0, limit);
 
-  const save = async () => {
-    if (busy || !chosen) return;
+  /** CAMBIOS SIN GUARDAR: guarda sin navegar. Devuelve true si se guardó. */
+  const persist = async () => {
+    if (busy || !chosen) return false;
     setBusy(true);
     const next = {
       ...item,
@@ -90,10 +98,21 @@ function ItemForm({ agenda, index, item }) {
         items: agenda.items.map((it, i) => (i === index ? next : it)),
       });
       toast("Canto actualizado");
-      nav(`/agenda/${agenda.id}`, { replace: true });
+      return true;
     } catch {
       toast("No se pudo guardar");
       setBusy(false);
+      return false;
+    }
+  };
+
+  // CAMBIOS SIN GUARDAR: aviso al salir con cambios (Guardar / Descartar / Seguir editando).
+  const { allowLeave } = useUnsavedGuard(dirty, persist);
+
+  const save = async () => {
+    if (await persist()) {
+      allowLeave();
+      nav(`/agenda/${agenda.id}`, { replace: true });
     }
   };
 

@@ -16,7 +16,12 @@ const ConfirmCtx = createContext(null);
 
 /** toast("texto") | toast("texto", "error") | toast({ title, text, type, icon, ms, sticky, action }). type: success | info | warn | error */
 export const useToast = () => useContext(ToastCtx);
-/** const ask = useConfirm(); if (await ask({ title, message, confirmLabel, danger })) … */
+/**
+ * const ask = useConfirm();
+ * Sí/No:   if (await ask({ title, message, confirmLabel, danger })) …
+ * Opciones: const r = await ask({ title, message, choices: [{ id, label, primary?, danger? }] })
+ *           → devuelve el id elegido, o false si se cierra (Escape o tocar fuera).
+ */
 export const useConfirm = () => useContext(ConfirmCtx);
 
 const FAIL = /no se pudo|error|denegad/i;
@@ -229,7 +234,9 @@ export function ToastProvider({ children }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [dlg, close]);
 
-  const danger = dlg?.danger !== false;
+  // Con varias opciones (choices) es un aviso (ámbar); si no, eliminar (rojo) o confirmar (neutro).
+  const danger = dlg?.danger !== false && !dlg?.choices;
+  const dlgKind = dlg?.choices ? "warn" : danger ? "error" : "info";
 
   return (
     <ToastCtx.Provider value={push}>
@@ -288,33 +295,52 @@ export function ToastProvider({ children }) {
               aria-labelledby="dlg-t"
               aria-describedby="dlg-m"
             >
-              <span className={`ntf-ic ${danger ? "error" : "info"}`}>
-                <Ic k={danger ? "trash" : "info"} size={22} />
+              <span className={`ntf-ic ${dlgKind}`}>
+                <Ic
+                  k={dlg.choices ? "warn" : danger ? "trash" : "info"}
+                  size={22}
+                />
               </span>
               <h3 id="dlg-t">{dlg.title || "¿Confirmar?"}</h3>
               {dlg.message && <p id="dlg-m">{dlg.message}</p>}
-              {!online && (
+              {!online && !dlg.choices && (
                 <p className="dlg-off">
                   Sin conexión: el cambio se aplicará cuando vuelva internet.
                 </p>
               )}
-              <div className="dlg-act">
-                <button
-                  type="button"
-                  className="btn alt"
-                  autoFocus
-                  onClick={() => close(false)}
-                >
-                  {dlg.cancelLabel || "Cancelar"}
-                </button>
-                <button
-                  type="button"
-                  className={`btn${danger ? " danger" : ""}`}
-                  onClick={() => close(true)}
-                >
-                  {dlg.confirmLabel || "Aceptar"}
-                </button>
-              </div>
+              {dlg.choices ? (
+                <div className="dlg-act col">
+                  {dlg.choices.map((c, n) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className={`btn${c.primary ? "" : " alt"}${c.danger ? " dg" : ""}`}
+                      autoFocus={n === 0}
+                      onClick={() => close(c.id)}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="dlg-act">
+                  <button
+                    type="button"
+                    className="btn alt"
+                    autoFocus
+                    onClick={() => close(false)}
+                  >
+                    {dlg.cancelLabel || "Cancelar"}
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn${danger ? " danger" : ""}`}
+                    onClick={() => close(true)}
+                  >
+                    {dlg.confirmLabel || "Aceptar"}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
