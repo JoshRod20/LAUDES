@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 /* ───────────── Globo de datos (tooltip) compartido por todas las gráficas ───────────── */
 
@@ -286,7 +286,7 @@ function Col({ c, i, x, slot, H, T, scale, series, unit, selected, onSelect }) {
     ],
   });
   let y = H + T;
-  const bw = Math.min(slot - 10, 30);
+  const bw = Math.min(slot - 10, 36);
   const last = [...c.parts].reverse().find((p) => p.value > 0);
   return (
     <g
@@ -320,8 +320,25 @@ function Col({ c, i, x, slot, H, T, scale, series, unit, selected, onSelect }) {
  * data: [{ key, label, parts: [{ id, value, color }] }]
  * series: { [id]: { name } } para el globo de datos.
  */
-export function Columns({ data, series = {}, unit = "Cantos", height = 170, slot = 46, selectedKey, onSelect }) {
+export function Columns({ data, series = {}, unit = "Cantos", height = 170, slot: minSlot = 46, selectedKey, onSelect }) {
+  const box = useRef(null);
+  const [boxW, setBoxW] = useState(0);
+  // En pantallas anchas las columnas se reparten todo el ancho de la tarjeta.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const read = () => setBoxW(el.clientWidth);
+    read();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", read);
+      return () => window.removeEventListener("resize", read);
+    }
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   if (!data.length) return <p className="mu st-empty">Todavía no hay datos.</p>;
+  const slot = Math.max(minSlot, Math.min(96, Math.floor((boxW - 40) / data.length)) || minSlot);
   const T = 10,
     L = 34,
     B = 26;
@@ -331,7 +348,7 @@ export function Columns({ data, series = {}, unit = "Cantos", height = 170, slot
   const W = L + data.length * slot + 6;
   const ticks = [0, 1, 2, 3, 4].map((i) => (top / 4) * i);
   return (
-    <div className="st-scroll">
+    <div className="st-scroll" ref={box}>
       <svg width={W} height={height + T + B} viewBox={`0 0 ${W} ${height + T + B}`} className="st-cols">
         {ticks.map((t) => (
           <g key={t}>

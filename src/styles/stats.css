@@ -58,9 +58,42 @@
   gap: 14px;
   align-items: start;
 }
+
+/* Pantallas grandes: el panel usa todo el ancho disponible y reparte las gráficas en columnas */
+.shell:has(main > .st) {
+  --w: 2000px;
+}
+/* (más específico que la regla de tarjetas en columnas de responsive.css) */
+.shell main > div.st.st {
+  grid-column: 1 / -1;
+}
 @media (min-width: 900px) {
+  .st {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+  }
+  .st > .st-tiles,
+  .st > .st-note {
+    grid-column: 1 / -1;
+  }
   .st-grid2 {
-    grid-template-columns: 1fr 1fr;
+    display: contents; /* sus dos tarjetas pasan a ser parte de la cuadrícula */
+  }
+  .st > .st-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1500px) {
+  .st {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .st > .st-card:last-child:nth-child(odd) {
+    grid-column: span 2; /* la última tarjeta aprovecha el hueco de la fila */
+  }
+  .st-donut-svg {
+    width: 210px;
+    height: 210px;
   }
 }
 .st-card {
