@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { resolveTikTok } from "../../lib/media";
 import MediaIcon from "./MediaIcon";
 
 /**
@@ -9,7 +10,25 @@ import MediaIcon from "./MediaIcon";
  */
 export default function MediaPlayer({ media, title, onClose }) {
   const [failed, setFailed] = useState(false);
-  const { kind, src, url, label } = media;
+  const { kind, url, label } = media;
+
+  // Enlaces cortos de TikTok (vm.tiktok.com, tiktok.com/t/…): se averigua el video antes de incrustarlo
+  const [found, setFound] = useState({ url: "", src: null, done: false });
+  const short = kind === "tiktok" && !media.src && !!media.resolvable;
+  useEffect(() => {
+    if (!short) return undefined;
+    let off = false;
+    resolveTikTok(url).then((src) => {
+      if (!off) setFound({ url, src, done: true });
+    });
+    return () => {
+      off = true;
+    };
+  }, [short, url]);
+
+  const mine = found.url === url;
+  const src = media.src || (short && mine ? found.src : null);
+  const resolving = short && !(mine && found.done);
   const canEmbed = !!src && !failed;
 
   return (
@@ -68,12 +87,19 @@ export default function MediaPlayer({ media, title, onClose }) {
         />
       )}
 
-      {!canEmbed && (
+      {!src && resolving && (
+        <p className="mu hint mp-msg">Cargando video de TikTok…</p>
+      )}
+
+      {!canEmbed && !resolving && (
         <p className="mu hint mp-msg">
           {failed
-            ? "No se pudo reproducir el audio aquí."
-            : "Este enlace no se puede reproducir dentro de la app."}{" "}
-          Usa “Abrir fuera” para escucharlo.
+            ? "No se pudo reproducir el audio aquí. Toca “Abrir fuera” para escucharlo."
+            : media.photo
+              ? "Esta publicación de TikTok (fotos con audio) no se puede ver dentro de la app. Toca “Abrir fuera” para verla en TikTok."
+              : short
+                ? "Este video de TikTok no se pudo abrir dentro de la app. Toca “Abrir fuera” para verlo en TikTok."
+                : "Este enlace no se puede reproducir dentro de la app. Toca “Abrir fuera” para abrirlo."}
         </p>
       )}
     </section>

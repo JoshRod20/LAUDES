@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef } from "react";
 import useNotation from "../../hooks/useNotation";
+import { watchChords } from "../../lib/chordLayout";
 import { lineStyle, splitLine } from "../../lib/lyricFormat";
 import { parseLine, transposeChord } from "../../lib/music";
 
@@ -14,30 +16,28 @@ function pieces(text, st) {
 }
 
 /**
- * Parte la línea en palabras y las agrupa: si un acorde cae a mitad de palabra
- * ("Ale[Re]gría"), las dos mitades forman un solo grupo que nunca se separa al
- * cambiar de renglón. El acorde queda sobre la primera palabra de su tramo.
+ * Parte la línea en "palabras". Cada palabra es un grupo de elementos
+ * ({ chord } o { text }) que nunca se separa al cambiar de renglón.
+ * Un acorde a mitad de palabra ("Ale[Re]gría") queda dentro de su grupo, y un
+ * acorde entre palabras queda al inicio de la palabra que sigue.
+ * Los acordes no ocupan lugar: la letra se ve y se parte exactamente igual que sin ellos.
  */
 function groupsOf(body) {
-  const tokens = [];
-  parseLine(body).forEach((s) => {
-    const words = s.text.match(/\S+\s*|\s+/g);
-    if (!words) tokens.push({ chord: s.chord, text: "" });
-    else
-      words.forEach((w, i) =>
-        tokens.push({ chord: i === 0 ? s.chord : "", text: w }),
-      );
-  });
-
   const groups = [];
   let cur = [];
-  tokens.forEach((t, i) => {
-    cur.push(t);
-    if (/\s$/.test(t.text) || i === tokens.length - 1) {
-      groups.push(cur);
-      cur = [];
-    }
+  const close = () => {
+    if (cur.length) groups.push(cur);
+    cur = [];
+  };
+
+  parseLine(body).forEach((s) => {
+    if (s.chord) cur.push({ chord: s.chord });
+    (s.text.match(/\S+\s*|\s+/g) || []).forEach((w) => {
+      cur.push({ text: w });
+      if (/\s$/.test(w)) close();
+    });
   });
+  close();
   return groups;
 }
 
@@ -52,6 +52,13 @@ export default function ChordSheet({
   const [chosen] = useNotation();
   const system = notation || chosen;
   const lines = lyrics.split("\n");
+  const root = useRef(null);
+
+  // Después de pintar, se mide dónde cayó cada acorde y se separan los que chocan
+  useLayoutEffect(
+    () => watchChords(root.current),
+    [lyrics, steps, system, size, twoColumns],
+  );
 
   // Cada estrofa (líneas seguidas, separadas por renglones en blanco) va en su
   // propio bloque para que las columnas nunca la partan por la mitad.
@@ -80,16 +87,19 @@ export default function ChordSheet({
       >
         {groupsOf(body).map((g, n) => (
           <span className="wd" key={n}>
-            {g.map((s, j) => (
-              <span className="seg" key={j}>
-                <b className="ch">
-                  {s.chord ? transposeChord(s.chord, steps, system) : "\u00A0"}
-                </b>
-                <span className="tx">
-                  {pieces(s.text, st).map((p, k) =>
+            {/* Reserva la altura de los acordes encima de cada renglón */}
+            <b className="ch cr" aria-hidden="true" />
+            <span className="tx">
+              {g.map((it, j) =>
+                it.chord !== undefined ? (
+                  <b className="ch cx" key={j}>
+                    {transposeChord(it.chord, steps, system)}
+                  </b>
+                ) : (
+                  pieces(it.text, st).map((p, k) =>
                     p.b || p.i ? (
                       <span
-                        key={k}
+                        key={`${j}-${k}`}
                         className={`${p.b ? "bd" : ""} ${p.i ? "it" : ""}`.trim()}
                       >
                         {p.text}
@@ -97,10 +107,10 @@ export default function ChordSheet({
                     ) : (
                       p.text
                     ),
-                  )}
-                </span>
-              </span>
-            ))}
+                  )
+                ),
+              )}
+            </span>
           </span>
         ))}
       </div>
@@ -110,6 +120,7 @@ export default function ChordSheet({
   // Cantos largos: en pantallas anchas la letra se reparte en columnas (ver responsive.css)
   return (
     <div
+      ref={root}
       className={`lyr${lines.length > 28 ? " long" : ""}${size ? " sz" : ""}${twoColumns ? " two" : ""}`}
       style={size ? { "--fs": size } : undefined}
     >

@@ -33,6 +33,7 @@ export function DataProvider({ children }) {
     const getCategory = (id) => cats.data.find((c) => c.id === id);
     return {
       loading: !ready,
+      agendasLoading: agendas.loading,
       error: all.find((c) => c.error)?.error || null,
       categories: sortedCats,
       songs: songs.data,
@@ -55,6 +56,7 @@ export function DataProvider({ children }) {
     sortedCats,
     songs.data,
     agendas.data,
+    agendas.loading,
     liveEvents,
     sortedNotices,
     ready,

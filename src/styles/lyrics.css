@@ -3,12 +3,11 @@
    y barra de formato del editor de cantos
    ========================================================================== */
 
-/* Una palabra (o varias partes de una palabra con acordes en medio) no se parte al cambiar de renglón */
+/* Una palabra (con sus acordes, aunque estén a mitad de ella) no se parte al cambiar de renglón */
 .lyr .wd {
-  display: inline-flex;
-  align-items: flex-end;
+  display: inline-block;
   vertical-align: bottom;
-  white-space: nowrap;
+  white-space: pre;
 }
 
 /* Justificado: el espacio sobrante se reparte entre las palabras; el último renglón queda natural */

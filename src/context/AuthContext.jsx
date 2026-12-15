@@ -33,13 +33,22 @@ const saveRole = (uid, admin) => {
   }
 };
 
+// Con red lenta no se espera al servidor más de este tiempo: se usa el último rol conocido
+const withTimeout = (p, ms) =>
+  Promise.race([
+    p,
+    new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms)),
+  ]);
+
 // Es coordinador quien tiene un documento admins/{uid}.
 const checkAdmin = async (u) => {
   if (!u) return false;
   try {
-    return (await getDoc(doc(db, COL.admins, u.uid))).exists();
+    return (
+      await withTimeout(getDoc(doc(db, COL.admins, u.uid)), 5000)
+    ).exists();
   } catch {
-    // Sin conexión y sin el documento en caché: se usa el último rol conocido de este usuario.
+    // Sin conexión, red muy lenta y sin el documento en caché: se usa el último rol conocido de este usuario.
     const r = readRole();
     return r?.uid === u.uid ? !!r.admin : false;
   }

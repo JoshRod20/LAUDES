@@ -35,6 +35,55 @@ function youtube(u) {
   return "";
 }
 
+/* ───────────────────────── TikTok ───────────────────────── */
+
+const tiktokEmbed = (id) => `https://www.tiktok.com/embed/v2/${id}`;
+
+/** Número del video en enlaces largos: /@usuario/video/123…, /@usuario/photo/123…, m.tiktok.com/v/123.html, /embed/v2/123… */
+function tiktokId(u) {
+  const m = u.pathname.match(/\/(?:video|v|embed(?:\/v2)?)\/(\d{6,})/);
+  return m
+    ? m[1]
+    : u.searchParams.get("item_id") ||
+        u.searchParams.get("share_item_id") ||
+        null;
+}
+
+const tiktokCache = new Map();
+
+/**
+ * Para enlaces cortos: pregunta a TikTok (oEmbed) cuál es el video y devuelve la
+ * dirección para incrustarlo, o null si no se pudo (sin internet, enlace caído…).
+ */
+export async function resolveTikTok(url) {
+  if (tiktokCache.has(url)) return tiktokCache.get(url);
+  let src = null;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(
+      `https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`,
+      { signal: ctl.signal },
+    );
+    if (r.ok) {
+      const j = await r.json();
+      const html = String(j.html || "");
+      if (/\/photo\//.test(html)) return null; // publicación de fotos: no se puede incrustar
+
+      const m =
+        html.match(/data-video-id="(\d+)"/) ||
+        html.match(/\/(?:video|photo)\/(\d+)/);
+      if (m) src = tiktokEmbed(m[1]);
+    }
+  } catch {
+    /* sin respuesta: se queda el botón "Abrir fuera" */
+  } finally {
+    clearTimeout(timer);
+  }
+  if (src)   tiktokCache.set(url, src);
+  return src;
+}
+
 export function mediaOf(url) {
   const text = String(url || "").trim();
   if (!text) return null;
@@ -52,12 +101,16 @@ export function mediaOf(url) {
     return { kind: "youtube", label: "YouTube", src: yt || null, url: text };
 
   if (host === "tiktok.com" || host.endsWith(".tiktok.com")) {
-    const m = u.pathname.match(/\/video\/(\d+)/);
+    const id = tiktokId(u);
+    const photo = /\/photo\/\d+/.test(u.pathname); // fotos con audio: TikTok no permite incrustarlas
     return {
       kind: "tiktok",
       label: "TikTok",
-      // Los enlaces cortos (vm.tiktok.com, /t/…) no traen el número del video y no se pueden incrustar.
-      src: m ? `https://www.tiktok.com/embed/v2/${m[1]}` : null,
+      src: id ? tiktokEmbed(id) : null,
+      photo,
+      // Enlaces cortos (vm.tiktok.com, vt.tiktok.com, tiktok.com/t/…): no traen el número
+      // del video; el reproductor lo averigua con resolveTikTok().
+      resolvable: !id && !photo,
       url: text,
     };
   }

@@ -15,7 +15,7 @@ import { isFuture, isPast } from "../lib/dates";
 import { sortEvents } from "../lib/events";
 
 export default function HomePage() {
-  const { agendas, events, pending, markSeen } = useData();
+  const { agendas, agendasLoading, events, pending, markSeen } = useData();
   const { isAdmin, known } = useAuth();
   const [f, setF] = useState("all");
   useNow(); // reevalúa cada minuto: al cumplirse 24 h la agenda pasa al historial
@@ -111,9 +111,15 @@ export default function HomePage() {
                 {list.map((a) => (
                   <AgendaCard key={a.id} agenda={a} />
                 ))}
-                {!list.length && (
-                  <Empty>No hay nada próximo en esta categoría.</Empty>
-                )}
+                {!list.length &&
+                  (agendasLoading ? (
+                    <Empty>
+                      Cargando agendas… si la red está lenta puede tardar un
+                      poco.
+                    </Empty>
+                  ) : (
+                    <Empty>No hay nada próximo en esta categoría.</Empty>
+                  ))}
               </section>
             );
           })}
