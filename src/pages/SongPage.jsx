@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Page from "../components/layout/Page";
 import NotFound from "../components/layout/NotFound";
+import AutoScroll from "../components/music/AutoScroll";
 import ChordSheet from "../components/music/ChordSheet";
 import NotationToggle from "../components/music/NotationToggle";
 import MediaPlayer from "../components/music/MediaPlayer";
@@ -11,9 +12,9 @@ import Transposer from "../components/music/Transposer";
 import ActionBar from "../components/ui/ActionBar";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
-import { usePrint } from "../context/PrintContext";
 import { useToast, useConfirm } from "../context/ToastContext";
 import useNotation from "../hooks/useNotation";
+import useSongView from "../hooks/useSongView";
 import { playlistOf } from "../lib/agenda";
 import { mediaOf } from "../lib/media";
 import {
@@ -32,11 +33,11 @@ export default function SongPage() {
   const [params, setParams] = useSearchParams();
   const { getSong, getAgenda, loading } = useData();
   const { isAdmin } = useAuth();
-  const print = usePrint(),
-    toast = useToast(),
+  const toast = useToast(),
     ask = useConfirm(),
     nav = useNavigate();
   const [notation] = useNotation();
+  const view = useSongView("page");
   const [navH, setNavH] = useState(64);
   const [shareOpen, setShareOpen] = useState(false);
   const [openId, setOpenId] = useState(null); // reproductor abierto: "audio" | "video" | null
@@ -181,20 +182,55 @@ export default function SongPage() {
         />
       )}
 
-      <NotationToggle />
+      <NotationToggle>
+        <div
+          className="notation-seg"
+          role="group"
+          aria-label="Tamaño de la letra"
+        >
+          <button
+            type="button"
+            onClick={view.smaller}
+            disabled={!view.canSmaller}
+            aria-label="Letra más pequeña"
+          >
+            A−
+          </button>
+          <button
+            type="button"
+            onClick={view.bigger}
+            disabled={!view.canBigger}
+            aria-label="Letra más grande"
+          >
+            A+
+          </button>
+        </div>
+        <button
+          type="button"
+          className="cols-btn"
+          onClick={view.toggleTwo}
+          aria-pressed={view.two}
+          aria-label="Ver en dos columnas"
+          title="Dos columnas"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <rect x="4" y="4" width="16" height="16" rx="2.5" />
+            <path d="M12 4v16" />
+          </svg>
+        </button>
+      </NotationToggle>
 
       {capo > 0 && <p className="capo-info">{capoText(song, capo)}</p>}
 
-      <ChordSheet lyrics={song.lyrics} steps={semitones(song.key, current)} />
+      <ChordSheet
+        lyrics={song.lyrics}
+        steps={semitones(song.key, current)}
+        size={view.size}
+        twoColumns={view.two}
+      />
 
       <ActionBar
         items={[
-          {
-            icon: "pdf",
-            label: "PDF",
-            full: `Descargar PDF en ${keyName(song, current, notation)}`,
-            onClick: () => print([{ song, key: current, capo }]),
-          },
           {
             icon: "share",
             label: "Compartir",
@@ -229,6 +265,16 @@ export default function SongPage() {
           capo={capo}
           notation={notation}
           onClose={() => setShareOpen(false)}
+        />
+      )}
+
+      <div className="autoscroll-space" />
+      {!fs && (
+        <AutoScroll
+          key={`${song.id}-${ix}`}
+          getTarget={() => document.scrollingElement}
+          className={pos >= 0 && list.length > 1 ? "with-nav" : ""}
+          style={{ "--nav-h": `${navH}px` }}
         />
       )}
 

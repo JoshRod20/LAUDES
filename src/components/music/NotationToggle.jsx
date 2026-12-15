@@ -1,7 +1,7 @@
 import useNotation from "../../hooks/useNotation";
 
 /** Selector minimalista del cifrado de los acordes: Do Re Mi (español) o C D E (inglés). */
-export default function NotationToggle() {
+export default function NotationToggle({ children }) {
   const [notation, setNotation] = useNotation();
 
   const option = (value, label) => (
@@ -17,7 +17,7 @@ export default function NotationToggle() {
 
   return (
     <div className="notation">
-      <span className="notation-label" id="notation-label">
+      <span className="notation-label sr" id="notation-label">
         Cifrado
       </span>
 
@@ -29,6 +29,9 @@ export default function NotationToggle() {
         {option("es", "Es")}
         {option("en", "Eng")}
       </div>
+
+      {/* Controles que van a la par del cifrado (p. ej. dos columnas). */}
+      {children}
 
       {/* Ayuda para quienes no conocen el cifrado inglés. */}
       {/*

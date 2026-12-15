@@ -17,15 +17,18 @@ import "./styles/print.css";
 import "./styles/typography.css";
 import "./styles/palettes.css";
 import "./styles/stats.css";
+import "./styles/songview.css";
 import "./styles/notify.css"; // SIEMPRE al final, después de palettes.css
 import App from "./App";
 import { applyStoredTheme, applyStoredPalette } from "./hooks/useTheme";
 import { applyStoredTypography } from "./lib/typography";
+import { applyStoredNavLabels } from "./hooks/useNavLabels";
 import { captureInstallPrompt } from "./hooks/useInstall";
 
 applyStoredTheme();
 applyStoredPalette();
 applyStoredTypography();
+applyStoredNavLabels();
 captureInstallPrompt();
 
 // Enrutador de datos: permite avisar antes de salir de una pantalla con cambios sin guardar.

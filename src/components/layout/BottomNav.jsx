@@ -88,13 +88,14 @@ export default function BottomNav() {
             to={to}
             end={to === "/"}
             className={({ isActive }) => (isActive ? "on" : "")}
+            title={label} // ayuda al pasar el cursor cuando el texto está oculto
           >
             <span className="ic" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" {...P}>
                 {ICONS[icon]}
               </svg>
             </span>
-            {label}
+            <span className="lb">{label}</span>
           </NavLink>
         ))}
       </div>

@@ -1,21 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import useNotation from "../../hooks/useNotation";
 import { capoText, keyName } from "../../lib/music";
+import useSongView from "../../hooks/useSongView";
+import AutoScroll from "./AutoScroll";
 import ChordSheet from "./ChordSheet";
-
-const SIZES = [0.85, 1, 1.25, 1.55, 1.9, 2.3]; // tamaños de la letra (1 = normal)
-const KEY = "laudes_fs_size";
-const OLD_KEY = "laudatio_fs_size"; // nombre anterior; se lee una vez para no perder el tamaño guardado
-const readSize = () => {
-  try {
-    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
-    const n = Number(raw);
-    return Number.isInteger(n) && n >= 0 && n < SIZES.length ? n : 1;
-  } catch {
-    return 1;
-  }
-};
 
 const Chevron = ({ d }) => (
   <svg
@@ -52,18 +41,11 @@ export default function SongFullscreen({
   onClose,
 }) {
   const [notation] = useNotation();
-  const [size, setSize] = useState(readSize);
+  const view = useSongView("full");
   const box = useRef(null);
+  const body = useRef(null);
   const touch = useRef(null);
   const capoLabel = capoText(song, capo);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(KEY, String(size));
-    } catch {
-      /* se aplica solo en esta sesión */
-    }
-  }, [size]);
 
   // El fondo no se desplaza mientras está abierta; el foco pasa a la ventana
   useEffect(() => {
@@ -123,35 +105,81 @@ export default function SongFullscreen({
           </span>
         </div>
         <div className="fs-tools">
+          <div className="fs-seg" role="group" aria-label="Tamaño de la letra">
+            <button
+              type="button"
+              onClick={view.smaller}
+              disabled={!view.canSmaller}
+              aria-label="Letra más pequeña"
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              onClick={view.bigger}
+              disabled={!view.canBigger}
+              aria-label="Letra más grande"
+            >
+              A+
+            </button>
+          </div>
           <button
             type="button"
-            onClick={() => setSize((s) => s - 1)}
-            disabled={size === 0}
-            aria-label="Letra más pequeña"
+            className="fs-round cols-btn"
+            onClick={view.toggleTwo}
+            aria-pressed={view.two}
+            aria-label="Ver en dos columnas"
+            title="Dos columnas"
           >
-            A−
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <rect x="4" y="4" width="16" height="16" rx="2.5" />
+              <path d="M12 4v16" />
+            </svg>
           </button>
           <button
             type="button"
-            onClick={() => setSize((s) => s + 1)}
-            disabled={size === SIZES.length - 1}
-            aria-label="Letra más grande"
-          >
-            A+
-          </button>
-          <button
-            type="button"
+            className="fs-round"
             onClick={onClose}
             aria-label="Salir de pantalla completa"
           >
-            ✕
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </div>
       </header>
 
-      <div className="fs-body" style={{ "--fs": SIZES[size] }}>
-        <ChordSheet lyrics={song.lyrics} steps={steps} />
+      <div className="fs-body" ref={body}>
+        <ChordSheet
+          lyrics={song.lyrics}
+          steps={steps}
+          size={view.size}
+          twoColumns={view.two}
+        />
       </div>
+
+      <AutoScroll
+        key={`${song.id}-${pos}`}
+        getTarget={() => body.current}
+        className={total > 1 ? "with-nav" : ""}
+      />
 
       {total > 1 && (
         <footer className="fs-nav" aria-label="Cantos de la agenda">

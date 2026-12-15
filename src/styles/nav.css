@@ -207,3 +207,33 @@
     transition: none;
   }
 }
+
+/* ---------- Menú sin texto (Ajustes → Texto en el menú → Ocultar) ----------
+   El nombre se oculta solo a la vista: los lectores de pantalla lo siguen leyendo. */
+:root[data-navlabels="off"] nav#nav a {
+  position: relative;
+  padding-block: 13px;
+}
+:root[data-navlabels="off"] nav#nav .lb {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root[data-navlabels="off"] nav#nav .ic {
+  line-height: 0;
+}
+/* Celular: la pestaña activa crece sin subir, para quedar centrada */
+@media (max-width: 767px) {
+  :root[data-navlabels="off"] nav#nav a.on .ic {
+    transform: scale(1.18);
+  }
+}
+/* Computadora: icono centrado en el menú lateral */
+@media (min-width: 1280px) {
+  :root[data-navlabels="off"] nav#nav a {
+    justify-content: center;
+  }
+}

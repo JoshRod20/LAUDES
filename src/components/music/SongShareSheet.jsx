@@ -2,10 +2,16 @@ import { useState } from "react";
 import ShareOptionsSheet from "../ui/ShareOptionsSheet";
 import Segmented from "../ui/Segmented";
 import { songImage, songText } from "../../lib/shareSong";
-import { copyText, shareImage, shareLink, shareText } from "../../lib/share";
+import {
+  copyText,
+  downloadImage,
+  shareImage,
+  shareLink,
+  shareText,
+} from "../../lib/share";
 
 /**
- * Hoja para compartir un canto: enlace, imagen o texto.
+ * Hoja para compartir un canto: enlace, imagen (compartir o descargar) o texto.
  * Lo compartido sale en el tono y el cifrado que la persona está viendo.
  */
 export default function SongShareSheet({
@@ -21,6 +27,8 @@ export default function SongShareSheet({
   const opts = { current, steps, notation, capo, chords: withChords };
   const url = `${window.location.origin}/canto/${song.id}?k=${encodeURIComponent(current)}`;
 
+  const fileName = `canto-${song.id}.png`;
+
   const options = [
     {
       id: "link",
@@ -33,14 +41,17 @@ export default function SongShareSheet({
     {
       id: "image",
       icon: "image",
-      title: "Imagen",
-      desc: "Captura de la letra con los colores de tu tema.",
+      title: "Compartir imagen",
+      desc: "Envía la letra como imagen, con los colores de tu tema.",
       run: async () =>
-        shareImage(
-          await songImage(song, opts),
-          `canto-${song.id}.png`,
-          song.title,
-        ),
+        shareImage(await songImage(song, opts), fileName, song.title),
+    },
+    {
+      id: "download",
+      icon: "download",
+      title: "Descargar imagen",
+      desc: "Guarda la imagen en este dispositivo.",
+      run: async () => downloadImage(await songImage(song, opts), fileName),
     },
     {
       id: "copy",

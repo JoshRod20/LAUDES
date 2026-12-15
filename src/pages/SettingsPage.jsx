@@ -6,6 +6,8 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { resetSeen } from "../hooks/useFlash";
 import useInstall from "../hooks/useInstall";
+import useNavLabels from "../hooks/useNavLabels";
+import useSongView from "../hooks/useSongView";
 import useNotation from "../hooks/useNotation";
 import useTheme, {
   PALETTES,
@@ -26,6 +28,8 @@ export default function SettingsPage() {
   const [notation, setNotation] = useNotation();
   const [scale, setScale] = useTextScale();
   const [font, setFont] = useFont();
+  const [navLabels, setNavLabels] = useNavLabels();
+  const songView = useSongView("page");
   const { installed, canInstall, ios, install } = useInstall();
 
   const doInstall = async () => {
@@ -169,6 +173,42 @@ export default function SettingsPage() {
           <b>Alabad al Señor</b>
           Así se verá el texto de la app. 0123456789
         </p>
+        <div className="card set">
+          <div className="set-tx">
+            <b>Texto en el menú</b>
+            <div className="mu">
+              Muestra u oculta los nombres bajo los iconos. Se recuerda en este
+              dispositivo.
+            </div>
+          </div>
+          <Segmented
+            label="Texto en el menú"
+            value={navLabels ? "show" : "hide"}
+            options={[
+              ["show", "Mostrar"],
+              ["hide", "Ocultar"],
+            ]}
+            onChange={(v) => setNavLabels(v === "show")}
+          />
+        </div>
+        <div className="card set">
+          <div className="set-tx">
+            <b>Columnas en los cantos</b>
+            <div className="mu">
+              Opción permanente para celular y tablet. Se recuerda en este
+              dispositivo.
+            </div>
+          </div>
+          <Segmented
+            label="Columnas en los cantos"
+            value={songView.twoSaved ? "2" : "1"}
+            options={[
+              ["1", "Una"],
+              ["2", "Dos"],
+            ]}
+            onChange={(v) => songView.setTwoSaved(v === "2")}
+          />
+        </div>
         <div className="card set">
           <div className="set-tx">
             <b>Cifrado de acordes</b>

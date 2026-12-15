@@ -58,6 +58,12 @@ export async function shareImage(blob, filename, title) {
     }
   }
   // Respaldo: se descarga la imagen.
+  return downloadImage(blob, filename);
+}
+
+/** Guarda la imagen en el dispositivo, sin abrir el menú de compartir. */
+export function downloadImage(blob, filename) {
+  if (!blob) return "failed";
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

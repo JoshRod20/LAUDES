@@ -22,6 +22,12 @@ const ICON = {
       <path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4" />
     </>
   ),
+  download: (
+    <>
+      <path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5" />
+      <path d="M5 19.5h14" />
+    </>
+  ),
   copy: (
     <>
       <rect x="8" y="8" width="11" height="11" rx="2" />
@@ -36,8 +42,8 @@ const Ic = ({ k }) => (
 );
 
 /**
- * Hoja inferior con las 3 formas de compartir: enlace, imagen y texto.
- * options: [{ id, icon: "link"|"image"|"copy", title, desc, run: () => Promise<resultado>, copied? }]
+ * Hoja inferior con las formas de compartir: enlace, imagen, descarga y texto.
+ * options: [{ id, icon: "link"|"image"|"download"|"copy", title, desc, run: () => Promise<resultado>, copied? }]
  * (cada `run` devuelve "shared" | "copied" | "downloaded" | "cancelled" | "failed").
  * `children` se muestra entre el título y las opciones (p. ej. un interruptor).
  */

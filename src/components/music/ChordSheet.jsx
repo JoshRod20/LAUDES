@@ -42,55 +42,82 @@ function groupsOf(body) {
 }
 
 /** `notation` es opcional: si no se pasa, usa el cifrado que eligió la persona. */
-export default function ChordSheet({ lyrics = "", steps = 0, notation }) {
+export default function ChordSheet({
+  lyrics = "",
+  steps = 0,
+  notation,
+  size, // si se pasa, la letra se puede agrandar o achicar
+  twoColumns = false,
+}) {
   const [chosen] = useNotation();
   const system = notation || chosen;
   const lines = lyrics.split("\n");
 
-  // Cantos largos: en pantallas anchas la letra se reparte en columnas (ver responsive.css)
-  return (
-    <div className={`lyr${lines.length > 28 ? " long" : ""}`}>
-      {lines.map((line, i) => {
-        const { body, attrs } = splitLine(line);
-        if (!body.trim()) return <div key={i} className="gap" />;
-        const { style, className } = lineStyle(attrs);
-        const st = { b: false, i: false };
-        return (
-          <div
-            key={i}
-            className={`ln${className ? " " + className : ""}`}
-            style={style}
-          >
-            {groupsOf(body).map((g, n) => (
-              <span className="wd" key={n}>
-                {g.map((s, j) => (
-                  <span className="seg" key={j}>
-                    <b className="ch">
-                      {s.chord
-                        ? transposeChord(s.chord, steps, system)
-                        : "\u00A0"}
-                    </b>
-                    <span className="tx">
-                      {pieces(s.text, st).map((p, k) =>
-                        p.b || p.i ? (
-                          <span
-                            key={k}
-                            className={`${p.b ? "bd" : ""} ${p.i ? "it" : ""}`.trim()}
-                          >
-                            {p.text}
-                          </span>
-                        ) : (
-                          p.text
-                        ),
-                      )}
-                    </span>
-                  </span>
-                ))}
+  // Cada estrofa (líneas seguidas, separadas por renglones en blanco) va en su
+  // propio bloque para que las columnas nunca la partan por la mitad.
+  const stanzas = [];
+  let open = false;
+  lines.forEach((line, i) => {
+    if (!splitLine(line).body.trim()) {
+      open = false;
+      if (stanzas.length) stanzas[stanzas.length - 1].gaps += 1;
+      return;
+    }
+    if (!open) stanzas.push({ start: i, lines: [], gaps: 0 });
+    open = true;
+    stanzas[stanzas.length - 1].lines.push(line);
+  });
+
+  const renderLine = (line, i) => {
+    const { body, attrs } = splitLine(line);
+    const { style, className } = lineStyle(attrs);
+    const st = { b: false, i: false };
+    return (
+      <div
+        key={i}
+        className={`ln${className ? " " + className : ""}`}
+        style={style}
+      >
+        {groupsOf(body).map((g, n) => (
+          <span className="wd" key={n}>
+            {g.map((s, j) => (
+              <span className="seg" key={j}>
+                <b className="ch">
+                  {s.chord ? transposeChord(s.chord, steps, system) : "\u00A0"}
+                </b>
+                <span className="tx">
+                  {pieces(s.text, st).map((p, k) =>
+                    p.b || p.i ? (
+                      <span
+                        key={k}
+                        className={`${p.b ? "bd" : ""} ${p.i ? "it" : ""}`.trim()}
+                      >
+                        {p.text}
+                      </span>
+                    ) : (
+                      p.text
+                    ),
+                  )}
+                </span>
               </span>
             ))}
-          </div>
-        );
-      })}
+          </span>
+        ))}
+      </div>
+    );
+  };
+
+  // Cantos largos: en pantallas anchas la letra se reparte en columnas (ver responsive.css)
+  return (
+    <div
+      className={`lyr${lines.length > 28 ? " long" : ""}${size ? " sz" : ""}${twoColumns ? " two" : ""}`}
+      style={size ? { "--fs": size } : undefined}
+    >
+      {stanzas.map((st) => (
+        <div className="est" key={st.start} style={{ "--gaps": st.gaps }}>
+          {st.lines.map(renderLine)}
+        </div>
+      ))}
     </div>
   );
 }
