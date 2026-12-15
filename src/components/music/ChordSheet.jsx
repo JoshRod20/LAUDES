@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import useNotation from "../../hooks/useNotation";
 import { watchChords } from "../../lib/chordLayout";
-import { lineStyle, splitLine } from "../../lib/lyricFormat";
+import { BULLETS, lineStyle, splitLine } from "../../lib/lyricFormat";
 import { parseLine, transposeChord } from "../../lib/music";
 
 /** Aplica las marcas **negrita** y __cursiva__; el estado pasa de un acorde al siguiente dentro de la línea. */
@@ -85,6 +85,13 @@ export default function ChordSheet({
         className={`ln${className ? " " + className : ""}`}
         style={style}
       >
+        {attrs.bullet && (
+          // Viñeta: ocupa el margen izquierdo de la línea (ver .vn en lyrics.css)
+          <span className="wd vn" aria-hidden="true">
+            <b className="ch cr" />
+            <span className="tx">{BULLETS[attrs.bullet]}</span>
+          </span>
+        )}
         {groupsOf(body).map((g, n) => (
           <span className="wd" key={n}>
             {/* Reserva la altura de los acordes encima de cada renglón */}

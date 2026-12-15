@@ -33,6 +33,9 @@ export default function SongPickerPage() {
 
   const done = async () => {
     if (saving) return;
+    // Un canto marcado antes de elegir el momento de la misa queda esperando: hay que elegirlo
+    if (picked.some((i) => !i.moment))
+      return toast("Elige el momento de la misa de los cantos marcados");
     if (picked.length) {
       setSaving(true);
       try {
@@ -94,12 +97,21 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
   const [f, setF] = useState({
     cat: "",
     sub: "",
-    moment: MOMENTS[0],
+    moment: "", // hasta que se elija, los cantos marcados quedan "sin momento" (no pasan solos a Entrada)
     q: "",
   });
+  const isMine = (i) => (mix ? i.part === part : !i.part);
   const set = (k, val) =>
     setF((p) => ({ ...p, [k]: val, ...(k === "cat" ? { sub: "" } : {}) }));
   const on = (k) => (e) => set(k, e.target.value);
+  // Al elegir el momento, también se le asigna a los cantos que ya se habían marcado sin momento.
+  // Los que ya tenían uno lo conservan; el cambio solo vale para los que se marquen después.
+  const setMoment = (moment) => {
+    setF((p) => ({ ...p, moment }));
+    setPicked((prev) =>
+      prev.map((i) => (isMine(i) && !i.moment ? { ...i, moment } : i)),
+    );
+  };
   const cat = categories.find((c) => c.id === f.cat);
   const fixed = AGENDA_TYPES[part]?.moment; // adoración y animación tienen momento fijo
   const limit = mix ? 12 : 80; // en mixtas hay varios apartados: listas más cortas
@@ -125,7 +137,6 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
     .filter((i) => i.song && i.part === part);
   const saved = new Set(added.map((i) => i.songId));
   // Cantos marcados ahora, todavía sin guardar (de esta parte)
-  const isMine = (i) => (mix ? i.part === part : !i.part);
   const mine = picked.filter(isMine);
   const chosen = (id) => mine.find((i) => i.songId === id);
   // Marcados que el buscador o los filtros dejaron fuera de la lista: se siguen pudiendo ajustar
@@ -215,8 +226,11 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
           label="Momento de la misa"
           as="select"
           value={f.moment}
-          onChange={on("moment")}
+          onChange={(e) => setMoment(e.target.value)}
         >
+          <option value="" disabled>
+            Elige el momento
+          </option>
           {MOMENTS.map((m) => (
             <option key={m}>{m}</option>
           ))}
@@ -225,7 +239,9 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
       <p className="mu hint">
         {fixed
           ? ""
-          : "El momento se aplica a los cantos que marques a partir de ahora. "}
+          : mine.some((i) => !i.moment)
+            ? "Elige el momento: se aplicará a los cantos que ya marcaste. "
+            : "El momento se aplica a los cantos que marques a partir de ahora. "}
         Al marcar un canto aparecen debajo su tono y su capotrasto para
         ajustarlos. Toca de nuevo el canto para quitarlo.
       </p>
@@ -245,7 +261,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
                 <ListCard
                   onClick={() => toggle(s)}
                   title={s.title}
-                  subtitle={`Seleccionado${fixed ? "" : " · " + p.moment}`}
+                  subtitle={`Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}`}
                   badge={keyName(s, p.key)}
                   selected
                 />
@@ -273,7 +289,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
                 already
                   ? "Ya está en la agenda"
                   : p
-                    ? `Seleccionado${fixed ? "" : " · " + p.moment}`
+                    ? `Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}`
                     : folderName(s)
               }
               badge={keyName(s, p ? p.key : s.key)}

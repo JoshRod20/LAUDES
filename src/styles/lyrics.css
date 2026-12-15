@@ -24,6 +24,14 @@
   flex: 1000 1 0;
 }
 
+/* Viñeta: cuelga en el margen izquierdo; si la línea se parte, el texto sigue alineado a la derecha de la viñeta */
+.lyr .ln.vin .vn {
+  flex: 0 0 auto;
+  width: 1.4em;
+  margin-left: -1.4em;
+  color: var(--ch, var(--acc));
+}
+
 /* Interlineado de una línea (--lh lo pone la propia línea) */
 .lyr .ln.lh {
   line-height: var(--lh);

@@ -13,6 +13,9 @@ import useForm from "../../hooks/useForm";
 import useUnsavedGuard from "../../hooks/useUnsavedGuard"; // CAMBIOS SIN GUARDAR
 import { isOther } from "../../lib/category";
 import {
+  BULLETS,
+  BULLET_IDS,
+  BULLET_LABELS,
   INDENT,
   SIZE,
   SPACINGS,
@@ -262,6 +265,10 @@ function SongForm({ song }) {
 
   const setAlign = (id) =>
     applyLines((l) => patchLine(l, { align: id === "izq" ? null : id }));
+
+  // Viñeta al inicio de la línea (de la línea del cursor o de todas las seleccionadas)
+  const setBullet = (id) =>
+    applyLines((l) => patchLine(l, { bullet: id || null }));
 
   const setSpacing = (val) =>
     applyLines((l) =>
@@ -576,6 +583,32 @@ function SongForm({ song }) {
                   </button>
                 </div>
 
+                <div className="grp" role="group" aria-label="Viñetas">
+                  <button
+                    type="button"
+                    {...keep}
+                    onClick={() => setBullet(cur.bullet ? "" : "punto")}
+                    aria-pressed={!!cur.bullet}
+                    title="Poner o quitar la viñeta de la línea"
+                    aria-label="Viñeta"
+                  >
+                    <Ico d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+                  </button>
+                  <select
+                    value={cur.bullet || ""}
+                    onChange={(e) => setBullet(e.target.value)}
+                    title="Estilo de la viñeta"
+                    aria-label="Estilo de la viñeta"
+                  >
+                    <option value="">Sin viñeta</option>
+                    {BULLET_IDS.map((id) => (
+                      <option key={id} value={id}>
+                        {BULLETS[id]} {BULLET_LABELS[id]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <div className="grp">
                   <select
                     value={cur.spacing != null ? String(cur.spacing) : ""}
@@ -619,10 +652,10 @@ function SongForm({ song }) {
             </label>
 
             <p className="mu hint">
-              Tamaño, alineación, sangría e interlineado se aplican a la línea
-              donde está el cursor (o a todas las líneas seleccionadas). Para
-              negrita o cursiva, selecciona antes el texto. Si una línea queda
-              muy apretada, bájale el tamaño: las palabras no se cortan.
+              Tamaño, alineación, sangría, viñeta e interlineado se aplican a la
+              línea donde está el cursor (o a todas las líneas seleccionadas).
+              Para negrita o cursiva, selecciona antes el texto. Si una línea
+              queda muy apretada, bájale el tamaño: las palabras no se cortan.
             </p>
           </div>
 

@@ -276,6 +276,12 @@ a.btn {
   flex: 1;
   padding: 10px 8px;
   font-size: 0.95rem;
+  /* Texto centrado también en vertical: los enlaces (<a>) no lo hacen solos cuando
+     el botón vecino ocupa dos líneas y este se estira a la misma altura */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .actbar {

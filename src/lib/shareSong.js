@@ -1,5 +1,5 @@
 import { capoText, isChord, keyName, parseLine, transposeChord } from "./music";
-import { splitLine } from "./lyricFormat";
+import { BULLETS, splitLine } from "./lyricFormat";
 import { themeColors } from "./shareAgenda";
 
 const clean = (t) => String(t || "").replace(/\*\*|__/g, "");
@@ -13,13 +13,13 @@ export function songRows(song, { key, notation, chords = true }) {
   const steps = key ? key.steps : 0;
   const rows = [];
   for (const raw of String(song.lyrics || "").split("\n")) {
-    const { body } = splitLine(raw);
+    const { body, attrs } = splitLine(raw);
     if (!body.trim()) {
       rows.push({ chords: "", lyric: "", gap: true });
       continue;
     }
     let chordLine = "",
-      lyric = "";
+      lyric = attrs.bullet ? BULLETS[attrs.bullet] + " " : ""; // la viñeta va al inicio de la línea
     for (const seg of parseLine(body)) {
       const text = clean(seg.text);
       if (chords && seg.chord) {

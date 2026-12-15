@@ -7,7 +7,13 @@ import Empty from "../../components/ui/Empty";
 import Field from "../../components/ui/Field";
 import ListCard from "../../components/ui/ListCard";
 import ToneCapo from "../../components/agenda/ToneCapo";
-import { AGENDA_TYPES, COL, MOMENTS, PART_LABEL } from "../../config/constants";
+import {
+  AGENDA_TYPES,
+  COL,
+  MOMENTS,
+  PART_LABEL,
+  normMoment,
+} from "../../config/constants";
 import { useData } from "../../context/DataContext";
 import { useToast } from "../../context/ToastContext";
 import useUnsavedGuard from "../../hooks/useUnsavedGuard"; // CAMBIOS SIN GUARDAR
@@ -39,7 +45,9 @@ function ItemForm({ agenda, index, item }) {
   const [songId, setSongId] = useState(item.songId);
   const [part, setPart] = useState(itemPart(agenda, item));
   const [moment, setMoment] = useState(
-    MOMENTS.includes(item.moment) ? item.moment : MOMENTS[0],
+    MOMENTS.includes(normMoment(item.moment))
+      ? normMoment(item.moment)
+      : MOMENTS[0],
   );
   // Tono y capotrasto con los que se va a cantar (se muestran directamente, ya elegidos)
   const [key, setKey] = useState(toSharp(item.key || current?.key || ""));

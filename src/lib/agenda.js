@@ -1,4 +1,4 @@
-import { AGENDA_TYPES, MOMENTS } from "../config/constants";
+import { AGENDA_TYPES, MOMENTS, normMoment } from "../config/constants";
 
 /** Partes de una agenda en orden: una sola, o las 2-3 de una mixta. */
 export const partsOf = (a) =>
@@ -7,7 +7,7 @@ export const partsOf = (a) =>
 /** Momento que le toca a un canto según la parte (adoración/animación son fijos). */
 export const momentOf = (part, current) =>
   AGENDA_TYPES[part]?.moment ||
-  (MOMENTS.includes(current) ? current : MOMENTS[0]);
+  (MOMENTS.includes(normMoment(current)) ? normMoment(current) : MOMENTS[0]);
 
 /** Sección de Inicio a la que pertenece: las mixtas van con las agendas normales. */
 export const groupOf = (a) => (a.type === "mix" ? "mis" : a.type);
@@ -50,7 +50,9 @@ export function reorderGroup(items, order) {
  * (campo `momentOrder`) y, después, los demás en el orden litúrgico de siempre.
  */
 export function momentsOf(a) {
-  const mine = (a.momentOrder || []).filter((m) => MOMENTS.includes(m));
+  const mine = [...new Set((a.momentOrder || []).map(normMoment))].filter((m) =>
+    MOMENTS.includes(m),
+  );
   return [...mine, ...MOMENTS.filter((m) => !mine.includes(m))];
 }
 
@@ -83,6 +85,7 @@ export function playlistOf(a, getSong) {
     .map((it, ix) => ({
       ...it,
       ix,
+      moment: normMoment(it.moment), // agendas antiguas: "Aleluya" y "Meditación" ahora son "Aleluya/Meditación"
       part: itemPart(a, it),
       song: getSong(it.songId),
     }))
