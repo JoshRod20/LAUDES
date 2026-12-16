@@ -22,6 +22,10 @@ import { capoOf, keyName, toSharp } from "../../lib/music";
 import { byTitle, filterSongs } from "../../lib/text";
 import { update } from "../../services/firestore";
 
+/** Carpeta · autor: el autor ayuda a distinguir cantos con el mismo nombre. */
+const withAuthor = (folder, s) =>
+  [folder, String(s.author || "").trim()].filter(Boolean).join(" · ");
+
 /** Editar un canto ya agregado a la agenda: cambiar el canto, su momento, su tono, su capotrasto o su parte. */
 export default function AgendaItemEditPage() {
   const { agendaId, ix } = useParams();
@@ -130,7 +134,7 @@ function ItemForm({ agenda, index, item }) {
       {chosen ? (
         <ListCard
           title={chosen.title}
-          subtitle={folderName(chosen)}
+          subtitle={withAuthor(folderName(chosen), chosen)}
           badge={keyName(chosen, key)}
           selected
         />
@@ -210,7 +214,7 @@ function ItemForm({ agenda, index, item }) {
           key={s.id}
           onClick={() => pick(s)}
           title={s.title}
-          subtitle={folderName(s)}
+          subtitle={withAuthor(folderName(s), s)}
           badge={keyName(s, s.id === songId ? key : s.key)}
           selected={s.id === songId}
         />
@@ -229,3 +233,4 @@ function ItemForm({ agenda, index, item }) {
     </Page>
   );
 }
+  

@@ -1,0 +1,779 @@
+/* ==========================================================================
+   Portada de categoría (solo cuando el coordinador le puso imagen).
+   Sin imagen la categoría conserva su encabezado de siempre, con la cápsula "Portada".
+   Importar en main.jsx antes de notify.css.
+   ========================================================================== */
+
+/* Botones flotantes (volver, y para el coordinador: cambiar / quitar imagen).
+   La barra es pegajosa y sin alto: no empuja nada y se queda visible al bajar. */
+.cvr-bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 6;
+  height: 0;
+}
+.cvr-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: #fff;
+  background: rgba(12, 14, 20, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.15s,
+    transform 0.15s,
+    opacity 0.15s;
+}
+.cvr-btn:hover {
+  background: rgba(12, 14, 20, 0.68);
+}
+.cvr-btn:active {
+  transform: scale(0.94);
+}
+.cvr-btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.cvr-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.cvr-back {
+  position: absolute;
+  top: 12px;
+  left: var(--pad, 16px);
+}
+.cvr-back svg {
+  margin-right: 2px; /* el chevron se ve centrado a ojo */
+}
+
+/* Cápsula de vidrio con "cambiar | quitar" (arriba a la derecha, sobre la foto) */
+.cvr-tools {
+  position: absolute;
+  top: 12px;
+  right: var(--pad, 16px);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 42px;
+  padding: 0 4px;
+  color: #fff;
+  background: rgba(12, 14, 20, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.cvr-tool {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 34px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.15s,
+    transform 0.15s,
+    opacity 0.15s;
+}
+.cvr-tool:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.cvr-tool:active {
+  transform: scale(0.92);
+}
+.cvr-tool:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.cvr-tool:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.cvr-tool.dg {
+  color: #ffb4ab;
+}
+.cvr-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Cápsula "Portada" (sin portada): vive en el encabezado de color, en la esquina superior derecha */
+header.top .hd-tool {
+  position: absolute;
+  top: 50%;
+  right: var(--pad, 18px);
+  z-index: 1;
+  transform: translateY(-50%);
+}
+header.top.has-tool h1 {
+  padding-right: 118px; /* deja libre el espacio de la cápsula */
+}
+.cvr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px 0 11px;
+  color: var(--on-acc, #fff);
+  background: color-mix(in srgb, var(--on-acc, #fff) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--on-acc, #fff) 30%, transparent);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--on-acc, #fff) 22%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.18);
+  font:
+    600 0.84rem Figtree,
+    sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.15s,
+    transform 0.15s,
+    opacity 0.15s;
+}
+.cvr-pill:hover {
+  background: color-mix(in srgb, var(--on-acc, #fff) 24%, transparent);
+}
+.cvr-pill:active {
+  transform: scale(0.95);
+}
+.cvr-pill:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.cvr-pill:focus-visible {
+  outline: 2px solid var(--on-acc, #fff);
+  outline-offset: 2px;
+}
+
+/* Foto a todo el ancho, con la línea de color en el borde inferior */
+.cvr {
+  --cc: var(--acc);
+  position: relative;
+}
+.cvr-img {
+  position: relative;
+  aspect-ratio: var(
+    --ar,
+    1.25
+  ); /* proporción fija: CoverFrame fija --ar */
+  width: 100%; /* sin esto, al topar el alto máximo también se angosta */
+  max-height: 240px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--cc) 30%, var(--sf));
+  border-bottom: 4px solid var(--cc);
+}
+.cvr-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.2s;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.cvr-img.busy img {
+  opacity: 0.55;
+}
+/* Sombras suaves: arriba (para los botones) y abajo (para las cápsulas) */
+.cvr-img::before,
+.cvr-img::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.cvr-img::before {
+  top: 0;
+  height: 34%;
+  background: linear-gradient(rgba(0, 0, 0, 0.36), transparent);
+}
+.cvr-img::after {
+  bottom: 0;
+  height: 62%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(8, 10, 16, 0.34) 55%,
+    rgba(8, 10, 16, 0.62)
+  );
+}
+.cvr-wait {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 8px 14px;
+  color: #fff;
+  background: rgba(12, 14, 20, 0.7);
+  border-radius: 999px;
+  font:
+    600 0.88rem Figtree,
+    sans-serif;
+}
+
+/* Nombre (cápsula grande) y datos (cápsulas pequeñas), sobre la foto */
+.cvr-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px; /* justo encima de la línea de color */
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  max-width: calc(var(--w, 1200px) + 2 * var(--pad, 16px));
+  margin-inline: auto;
+  padding: 0 var(--pad, 16px) 12px;
+  pointer-events: none;
+}
+.cvr-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin: 0;
+  padding: 7px 14px 8px 12px;
+  color: #fff;
+  background: rgba(10, 12, 18, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  box-shadow:
+    0 8px 24px -6px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  font-size: 1.15rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+/* Punto con el color del tiempo litúrgico, a la izquierda del nombre */
+.cvr-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cc);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28);
+}
+.cvr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cvr-chip {
+  padding: 5px 12px;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(10, 12, 18, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font:
+    600 0.78rem Figtree,
+    sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .cvr-cap {
+    background: rgba(10, 12, 18, 0.78);
+  }
+  .cvr-chip {
+    background: rgba(10, 12, 18, 0.7);
+  }
+}
+/* Nombre, cantos y subcarpetas en una sola línea. Un nombre largo se parte dentro de su cápsula. */
+.cvr-info {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.cvr-cap {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 7px;
+  padding: 6px 12px 6px 10px;
+  font-size: clamp(0.88rem, 4vw, 1.25rem);
+  border-radius: 18px;
+}
+.cvr-cap span {
+  min-width: 0;
+}
+.cvr-chips {
+  flex: none;
+  flex-wrap: nowrap;
+}
+.cvr-chip {
+  padding: 5px 9px;
+  font-size: clamp(0.68rem, 3vw, 0.84rem);
+}
+
+/* El punto de la cápsula late igual que el de las tarjetas (keyframes en motion.css) */
+.cvr-dot {
+  position: relative;
+  animation: dot-beat 1.6s ease-in-out infinite;
+}
+.cvr-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: dot-ring 1.6s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cvr-dot,
+  .cvr-dot::after {
+    animation: none;
+  }
+  .cvr-dot::after {
+    display: none;
+  }
+}
+
+.cvr + main {
+  padding-top: 14px;
+}
+
+@media (min-width: 768px) {
+  .shell .cvr + main {
+    padding-top: 16px;
+  }
+}
+@media print {
+  .cvr-bar {
+    display: none;
+  }
+}
+
+/* ---- Formulario: elegir la portada (editar categoría) ---- */
+.cvr-field {
+  margin: 4px 0 14px;
+}
+.cvr-field > .lbl {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+  color: var(--mu);
+}
+.cvr-prev {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  max-height: 240px;
+  overflow: hidden;
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--sf) 88%, var(--tx));
+}
+.cvr-prev img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cvr-prev .line {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background: var(--cc, var(--acc));
+}
+.cvr-prev .none {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  color: var(--mu);
+  font-size: 0.88rem;
+  text-align: center;
+}
+.cvr-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cvr-act .pick {
+  flex: 1 1 auto;
+  padding: 10px 14px;
+  color: var(--on-acc, #fff);
+  background: var(--acc);
+  border: 0;
+  border-radius: 10px;
+  font:
+    700 0.9rem Figtree,
+    sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+.cvr-act .pick[aria-disabled="true"] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.cvr-act .drop {
+  padding: 10px 14px;
+  color: var(--tx);
+  background: transparent;
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+  font:
+    600 0.9rem Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+.cvr-pos {
+  display: block;
+  margin-top: 12px;
+}
+.cvr-pos input[type="range"] {
+  width: 100%;
+  padding: 0;
+  margin: 6px 0 2px;
+  accent-color: var(--acc);
+}
+/* ---- Tarjeta de categoría con portada: la imagen sale desde la mitad y se desvanece hacia la izquierda ---- */
+.card.cover {
+  position: relative;
+  min-height: 104px;
+  padding-block: 0;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.card.cover .cv-img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 70%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 55%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 55%);
+}
+.card.cover .cv-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card.cover > .dot,
+.card.cover > .grow {
+  position: relative;
+  z-index: 1;
+}
+/* El nombre y la cápsula de datos ocupan la mitad izquierda, sobre fondo limpio */
+.card.cover > .grow {
+  flex: 0 1 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-block: 14px;
+}
+.card.cover > .grow > b {
+  font-size: 1.1rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.card.cover .pill {
+  padding: 3px 11px;
+  color: var(--mu);
+  background: color-mix(in srgb, var(--acc) 10%, var(--sf));
+  border-color: color-mix(in srgb, var(--acc) 22%, var(--ln));
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+/* ---- Vista previa de la tarjeta en el formulario de categoría ---- */
+.cvr-card {
+  pointer-events: none;
+}
+.cvr-card .card {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+   Editor de portada (pantalla completa): elegir, ajustar y ver cómo queda
+   ========================================================================== */
+.ced {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--tx);
+  animation: ced-in 0.2s ease-out;
+}
+@keyframes ced-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.ced-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+  background: var(--sf);
+  border-bottom: 1px solid var(--ln);
+}
+.ced-top b {
+  font-size: 1rem;
+}
+.ced-x,
+.ced-ok {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font:
+    700 0.9rem Figtree,
+    sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ced-x {
+  color: var(--tx);
+  background: transparent;
+  border: 1px solid var(--ln);
+}
+.ced-ok {
+  color: var(--on-acc, #fff);
+  background: var(--acc);
+  border: 0;
+}
+.ced-x:disabled,
+.ced-ok:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.ced-body {
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 14px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ced-lbl {
+  margin: 4px 0 8px;
+  color: var(--mu);
+  font:
+    700 0.74rem Figtree,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ced-hint {
+  margin: 8px 2px 16px;
+  color: var(--mu);
+  font-size: 0.84rem;
+}
+/* Vista previa de la portada: se arrastra con el dedo; siempre con la proporción del celular */
+.ced-frame {
+  border: 1px solid var(--ln);
+  border-radius: 18px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.ced-frame:active {
+  cursor: grabbing;
+}
+.ced-frame .cvr-img {
+  max-height: none;
+}
+.ced-card .card {
+  width: 100%;
+  margin: 0;
+  pointer-events: none;
+}
+.ced-drag {
+  touch-action: none;
+  cursor: grab;
+}
+.ced-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ced-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  color: var(--tx);
+  background: var(--sf);
+  border: 2px solid var(--ln);
+  border-radius: 16px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+}
+.ced-tabs button:active {
+  transform: scale(0.97);
+}
+.ced-tabs button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--acc) 10%, var(--sf));
+  border-color: var(--acc);
+}
+.ced-tabs button:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+.ced-tabs i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: var(--mu);
+  background: color-mix(in srgb, var(--tx) 7%, transparent);
+}
+.ced-tabs button[aria-pressed="true"] i {
+  color: var(--on-acc, #fff);
+  background: var(--acc);
+}
+.ced-tabs b,
+.ced-tabs small {
+  display: block;
+  line-height: 1.25;
+}
+.ced-tabs b {
+  font-size: 0.92rem;
+}
+.ced-tabs small {
+  color: var(--mu);
+  font-size: 0.72rem;
+}
+.ced-ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+}
+.ced-row {
+  display: block;
+}
+.ced-row > span {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.ced-row em {
+  color: var(--mu);
+  font-style: normal;
+  font-weight: 500;
+}
+.ced-row input[type="range"] {
+  width: 100%;
+  padding: 0;
+  margin: 8px 0 0;
+  accent-color: var(--acc);
+}
+.ced-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.ced-pick,
+.ced-reset {
+  flex: 1 1 auto;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font:
+    700 0.9rem Figtree,
+    sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+.ced-pick {
+  color: var(--tx);
+  background: var(--sf);
+  border: 1px solid var(--ln);
+}
+.ced-pick[aria-disabled="true"] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.ced-reset {
+  color: var(--mu);
+  background: transparent;
+  border: 1px solid var(--ln);
+}
+.ced-reset:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ced {
+    animation: none;
+  }
+}
+@media print {
+  .ced {
+    display: none;
+  }
+}
+
+/* ---- Cancionero en computadora: tarjetas de categoría en dos columnas ---- */
+@media (min-width: 900px) {
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    align-content: start;
+  }
+  .cat-grid > .sortrow {
+    min-width: 0;
+  }
+}

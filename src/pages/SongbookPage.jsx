@@ -16,6 +16,7 @@ import { isOther, sortCategories } from "../lib/category";
 import { byTitle, filterSongs } from "../lib/text";
 
 import { saveCategoryOrder } from "../services/catalog";
+import { cardOf } from "../lib/coverImage";
 
 /** Lista de categorías que el coordinador puede ordenar arrastrando. */
 function CategoryList({ list, songs, isAdmin }) {
@@ -46,7 +47,7 @@ function CategoryList({ list, songs, isAdmin }) {
     },
   });
 
-  return ids
+  const cards = ids
     .map((id) => list.find((c) => c.id === id))
     .filter(Boolean)
     .map((c) => (
@@ -60,6 +61,7 @@ function CategoryList({ list, songs, isAdmin }) {
           dot={c.color}
           title={c.name}
           badge={`${songs.filter((s) => s.categoryId === c.id).length} cantos`}
+          {...cardOf(c)}
         />
 
         {isAdmin && (
@@ -81,6 +83,8 @@ function CategoryList({ list, songs, isAdmin }) {
         )}
       </div>
     ));
+
+  return <div className="cat-grid">{cards}</div>;
 }
 
 export default function SongbookPage() {

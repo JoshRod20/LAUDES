@@ -53,8 +53,7 @@ export default function AddExistingPage() {
       songs.filter(
         (s) =>
           !(
-            s.categoryId === dest.cat &&
-            (direct ? true : s.subId === dest.sub)
+            s.categoryId === dest.cat && (direct ? true : s.subId === dest.sub)
           ) &&
           (!f.cat || s.categoryId === f.cat) &&
           (!f.sub || s.subId === f.sub),
@@ -77,7 +76,9 @@ export default function AddExistingPage() {
           songs: songs.filter((s) => s.categoryId === c.id && s.subId === b.id),
         })),
   );
-  const shownOptions = options.filter((o) => !folderCat || o.cat.id === folderCat);
+  const shownOptions = options.filter(
+    (o) => !folderCat || o.cat.id === folderCat,
+  );
   const toggleFolder = (k) =>
     setFolders((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
   const picked = options.filter((o) => folders.includes(o.key));
@@ -226,7 +227,9 @@ export default function AddExistingPage() {
                 key={s.id}
                 onClick={() => toggleSong(s.id)}
                 title={s.title}
-                subtitle={folderName(s)}
+                subtitle={[folderName(s), String(s.author || "").trim()]
+                  .filter(Boolean)
+                  .join(" · ")}
                 selected={ids.includes(s.id)}
               />
             ))}

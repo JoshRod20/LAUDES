@@ -255,6 +255,9 @@ header.top.has-brand .hd-side p {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* La cursiva se inclina hacia la derecha y overflow:hidden recortaba la punta de la última letra */
+  padding-right: 0.25em;
+  margin-right: -0.25em;
 }
 .ntf-act {
   flex: none;

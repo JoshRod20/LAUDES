@@ -8,6 +8,7 @@ import Brand from "../ui/Brand";
  * y a la derecha el nombre de la pantalla y quién está conectado.
  * Con `meta` (p. ej. el autor de un canto): se muestra a la par del subtítulo, a la derecha.
  * Si `meta` viene vacío, no aparece nada.
+ * Con `action` (un botón en cápsula, p. ej. "Portada") se muestra en la esquina superior derecha.
  */
 export default function PageHeader({
   title,
@@ -16,6 +17,7 @@ export default function PageHeader({
   back,
   color,
   brand,
+  action,
 }) {
   const nav = useNavigate();
   const ref = useRef(null);
@@ -44,7 +46,7 @@ export default function PageHeader({
       ro.disconnect();
       root.style.removeProperty("--hdr-h");
     };
-  }, [title, subtitle, author, back, brand]);
+  }, [title, subtitle, author, back, brand, !!action]);
 
   if (brand)
     return (
@@ -58,7 +60,12 @@ export default function PageHeader({
     );
 
   return (
-    <header className="top" style={style} ref={ref}>
+    <header
+      className={`top${action ? " has-tool" : ""}`}
+      style={style}
+      ref={ref}
+    >
+      {action && <div className="hd-tool">{action}</div>}
       {back && (
         <button
           type="button"

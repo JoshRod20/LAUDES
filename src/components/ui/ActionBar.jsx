@@ -26,6 +26,13 @@ const ICONS = {
       <path d="M10.5 11v5M13.5 11v5" />
     </>
   ),
+  image: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="M4 17l5-4.5 3.5 3 3-2.5L20 16" />
+    </>
+  ),
   song: (
     <>
       <path d="M9 18V6l8-2v8" />

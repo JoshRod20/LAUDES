@@ -15,6 +15,10 @@ import { capoOf, capoText, keyName, toSharp } from "../../lib/music";
 import { byTitle, filterSongs } from "../../lib/text";
 import { update } from "../../services/firestore";
 
+/** Carpeta · autor: el autor ayuda a distinguir cantos con el mismo nombre. */
+const withAuthor = (folder, s) =>
+  [folder, String(s.author || "").trim()].filter(Boolean).join(" · ");
+
 /**
  * Agregar cantos. Tocar un canto solo lo marca (queda atenuado con una palomita);
  * los cantos marcados se guardan en la agenda al pulsar "Listo".
@@ -261,7 +265,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
                 <ListCard
                   onClick={() => toggle(s)}
                   title={s.title}
-                  subtitle={`Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}`}
+                  subtitle={`Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}${s.author ? " · " + s.author : ""}`}
                   badge={keyName(s, p.key)}
                   selected
                 />
@@ -289,8 +293,8 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
                 already
                   ? "Ya está en la agenda"
                   : p
-                    ? `Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}`
-                    : folderName(s)
+                    ? `Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}${s.author ? " · " + s.author : ""}`
+                    : withAuthor(folderName(s), s)
               }
               badge={keyName(s, p ? p.key : s.key)}
               selected={!!p}

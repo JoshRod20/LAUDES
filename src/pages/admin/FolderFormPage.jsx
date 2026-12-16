@@ -1,13 +1,17 @@
+import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import Page from "../../components/layout/Page";
 import NotFound from "../../components/layout/NotFound";
 import Button from "../../components/ui/Button";
 import Field from "../../components/ui/Field";
+import ListCard from "../../components/ui/ListCard";
+import CoverEditor from "../../components/music/CoverEditor";
 import { COL, LITURGICAL } from "../../config/constants";
 import { useData } from "../../context/DataContext";
 import { useToast } from "../../context/ToastContext";
 import useForm from "../../hooks/useForm";
 import { isOther, OTHER_COLOR } from "../../lib/category";
+import { cardOf, COVER_DEFAULT, fileToCover } from "../../lib/coverImage";
 import { newId } from "../../lib/id";
 import { create, update } from "../../services/firestore";
 
@@ -45,6 +49,7 @@ export default function FolderFormPage() {
 function FolderForm({ mode, cat, sub }) {
   const toast = useToast(),
     nav = useNavigate();
+  const { songs } = useData();
   const isSub = mode === "newSub" || mode === "editSub";
   const editing = mode === "editCat" || mode === "editSub";
 
@@ -68,10 +73,75 @@ function FolderForm({ mode, cat, sub }) {
   const tiempo = LITURGICAL.find((l) => l.id === values.season);
   const color = tiempo ? tiempo.color : cat?.color;
 
+  // Portada (opcional): sin imagen la categoría conserva su diseño de siempre.
+  // La foto se elige y se ajusta en el editor (con vista previa); aquí solo se guarda el resultado.
+  const num = (v, d) => (typeof v === "number" ? v : d);
+  const [cv, setCv] = useState(() =>
+    mode === "editCat" && cat.cover
+      ? {
+          cover: cat.cover,
+          pos: num(cat.coverPos, COVER_DEFAULT.pos),
+          x: num(cat.coverX, COVER_DEFAULT.x),
+          zoom: num(cat.coverZoom, COVER_DEFAULT.zoom),
+          ar: cat.coverAr,
+          cardCover: cat.cardCover || "",
+          cardFrame: cat.cardFrame || null,
+        }
+      : null,
+  );
+  const [editor, setEditor] = useState(null); // editor abierto: misma forma que `cv`
+  const [reading, setReading] = useState(false);
+  const pickCover = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // permite volver a elegir la misma foto
+    if (!file) return;
+    setReading(true);
+    try {
+      const data = await fileToCover(file);
+      // Si la tarjeta tiene imagen propia, se conserva al cambiar la portada
+      setEditor({
+        cover: data,
+        ...COVER_DEFAULT,
+        cardCover: cv?.cardCover || "",
+        cardFrame: cv?.cardCover ? cv.cardFrame : null,
+      });
+    } catch (err) {
+      toast(err?.message || "No se pudo usar esa imagen");
+    } finally {
+      setReading(false);
+    }
+  };
+  const onEditorSave = (d) => {
+    setCv({
+      cover: d.cover,
+      pos: d.coverPos,
+      x: d.coverX,
+      zoom: d.coverZoom,
+      ar: d.coverAr,
+      cardCover: d.cardCover,
+      cardFrame: d.cardFrame,
+    });
+    setEditor(null);
+  };
+  const count = cat ? songs.filter((s) => s.categoryId === cat.id).length : 0;
+  const chips = [`${count} cantos`];
+
   const submit = async (e) => {
     e.preventDefault();
     const name = values.name.trim();
     if (!name) return toast("Escribe el nombre");
+    if (reading) return toast("Espera a que termine de cargar la imagen");
+    const coverData = cv
+      ? {
+          cover: cv.cover,
+          coverPos: cv.pos,
+          coverX: cv.x,
+          coverZoom: cv.zoom,
+          ...(cv.ar ? { coverAr: cv.ar } : null),
+          cardCover: cv.cardCover || "",
+          cardFrame: cv.cardFrame || null,
+        }
+      : { cover: "", cardCover: "", cardFrame: null };
     try {
       if (mode === "newSub")
         await update(COL.categories, cat.id, {
@@ -86,8 +156,13 @@ function FolderForm({ mode, cat, sub }) {
           COL.categories,
           cat.id,
           other
-            ? { name }
-            : { name, color, season: tiempo ? tiempo.id : cat.season || "" },
+            ? { name, ...coverData }
+            : {
+                name,
+                color,
+                season: tiempo ? tiempo.id : cat.season || "",
+                ...coverData,
+              },
         );
       else
         await create(
@@ -100,6 +175,7 @@ function FolderForm({ mode, cat, sub }) {
                 season: "",
                 order: Date.now(),
                 subs: [],
+                ...(cv ? coverData : {}),
               }
             : {
                 name,
@@ -108,6 +184,7 @@ function FolderForm({ mode, cat, sub }) {
                 season: tiempo.id,
                 order: Date.now(),
                 subs: [],
+                ...(cv ? coverData : {}),
               },
         );
       toast(
@@ -179,7 +256,98 @@ function FolderForm({ mode, cat, sub }) {
             </p>
           </>
         )}
-        <Button type="submit">{editing ? "Guardar cambios" : "Guardar"}</Button>
+        {!isSub && (
+          <div
+            className="cvr-field"
+            style={{ "--cc": other ? OTHER_COLOR : color }}
+          >
+            <span className="lbl">Portada (opcional)</span>
+            {cv ? (
+              <div className="cvr-card" aria-label="Vista previa de la tarjeta">
+                <ListCard
+                  dot={other ? OTHER_COLOR : color}
+                  title={values.name.trim() || "Nombre de la categoría"}
+                  badge={chips[0]}
+                  {...cardOf({
+                    cover: cv.cover,
+                    coverPos: cv.pos,
+                    coverX: cv.x,
+                    coverZoom: cv.zoom,
+                    cardCover: cv.cardCover,
+                    cardFrame: cv.cardFrame,
+                  })}
+                />
+              </div>
+            ) : (
+              <div className="cvr-prev">
+                <span className="none">
+                  Sin portada: la categoría se ve como siempre
+                </span>
+              </div>
+            )}
+            <div className="cvr-act">
+              {cv && (
+                <button
+                  type="button"
+                  className="pick"
+                  onClick={() => setEditor(cv)}
+                >
+                  Ajustar portada
+                </button>
+              )}
+              {cv && (
+                <button
+                  type="button"
+                  className="pick"
+                  onClick={() => setEditor({ ...cv, start: "card" })}
+                >
+                  Editar tarjeta
+                </button>
+              )}
+              <label className={cv ? "drop" : "pick"} aria-disabled={reading}>
+                {reading
+                  ? "Preparando imagen…"
+                  : cv
+                    ? "Cambiar imagen"
+                    : "Elegir imagen"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={pickCover}
+                  disabled={reading}
+                  hidden
+                />
+              </label>
+              {cv && (
+                <button
+                  type="button"
+                  className="drop"
+                  onClick={() => setCv(null)}
+                >
+                  Quitar
+                </button>
+              )}
+            </div>
+            <p className="mu hint">
+              La portada (dentro de la carpeta) y la tarjeta (en el cancionero)
+              se ajustan por separado, y la tarjeta puede tener otra imagen.
+            </p>
+          </div>
+        )}
+        {editor && (
+          <CoverEditor
+            initial={editor}
+            start={editor.start}
+            name={values.name}
+            color={other ? OTHER_COLOR : color}
+            chips={chips}
+            onSave={onEditorSave}
+            onCancel={() => setEditor(null)}
+          />
+        )}
+        <Button type="submit" disabled={reading}>
+          {editing ? "Guardar cambios" : "Guardar"}
+        </Button>
       </form>
     </Page>
   );

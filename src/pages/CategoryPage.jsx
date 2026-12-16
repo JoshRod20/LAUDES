@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import Page from "../components/layout/Page";
+import CoverHero from "../components/music/CoverHero";
+import CoverAddButton from "../components/music/CoverAddButton";
+import CoverEditor from "../components/music/CoverEditor";
 import NotFound from "../components/layout/NotFound";
 import SongRow from "../components/music/SongRow";
 import Button from "../components/ui/Button";
@@ -13,6 +16,9 @@ import { useData } from "../context/DataContext";
 import { useToast, useConfirm } from "../context/ToastContext";
 
 import { deleteCategory } from "../services/catalog";
+import { update } from "../services/firestore";
+import { COVER_DEFAULT, fileToCover } from "../lib/coverImage";
+import { COL } from "../config/constants";
 import { isOther } from "../lib/category";
 import { byTitle, filterSongs } from "../lib/text";
 
@@ -28,6 +34,9 @@ export default function CategoryPage() {
   const nav = useNavigate();
 
   const [q, setQ] = useState("");
+  const [coverBusy, setCoverBusy] = useState(false);
+  const [editor, setEditor] = useState(null); // editor de portada abierto: { cover, pos, x, zoom, ar }
+  const fileRef = useRef(null);
 
   const cat = getCategory(catId);
 
@@ -67,17 +76,101 @@ export default function CategoryPage() {
     }
   };
 
-  return (
-    <Page
-      title={cat.name}
-      subtitle={
-        other
-          ? `${all.length} cantos`
-          : `${all.length} cantos · ${subs.length} subcarpetas`
-      }
-      back
-      color={cat.color}
-    >
+  // Portada (solo el coordinador). Agregar: se elige la foto y se abre el editor para ajustarla y ver
+  // cómo queda; cambiar o ajustar: el mismo editor con la foto actual. Nada se guarda hasta "Guardar".
+  const chooseCover = () => fileRef.current?.click();
+  const onCoverFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // permite volver a elegir la misma foto
+    if (!file) return;
+    setCoverBusy(true);
+    try {
+      const data = await fileToCover(file);
+      setEditor({ cover: data, ...COVER_DEFAULT });
+    } catch (err) {
+      toast(err?.message || "No se pudo usar esa imagen");
+    } finally {
+      setCoverBusy(false);
+    }
+  };
+  const openEditor = () =>
+    setEditor({
+      cover: cat.cover,
+      pos: typeof cat.coverPos === "number" ? cat.coverPos : COVER_DEFAULT.pos,
+      x: typeof cat.coverX === "number" ? cat.coverX : COVER_DEFAULT.x,
+      zoom:
+        typeof cat.coverZoom === "number" ? cat.coverZoom : COVER_DEFAULT.zoom,
+      ar: cat.coverAr,
+      cardCover: cat.cardCover || "",
+      cardFrame: cat.cardFrame || null,
+    });
+  const saveCover = async (data) => {
+    setCoverBusy(true);
+    try {
+      await update(COL.categories, cat.id, data);
+      toast(cat.cover ? "Portada actualizada" : "Portada agregada");
+      setEditor(null);
+    } catch {
+      toast("No se pudo guardar la portada");
+    } finally {
+      setCoverBusy(false);
+    }
+  };
+  const removeCover = async () => {
+    if (
+      !(await ask({
+        title: "¿Quitar la portada?",
+        message: `“${cat.name}” volverá a verse como antes, sin imagen. Los cantos no se tocan.`,
+        confirmLabel: "Quitar",
+      }))
+    )
+      return;
+    setCoverBusy(true);
+    try {
+      await update(COL.categories, cat.id, {
+        cover: "",
+        cardCover: "",
+        cardFrame: null,
+      });
+      toast("Portada eliminada");
+    } catch {
+      toast("No se pudo quitar la portada");
+    } finally {
+      setCoverBusy(false);
+    }
+  };
+
+  // Datos de la categoría: en la portada van como cápsulas; en el encabezado normal, como texto
+  const chips = other
+    ? [`${all.length} cantos`]
+    : [`${all.length} cantos`, `${subs.length} subcarpetas`];
+  const subtitle = chips.join(" · ");
+
+  const content = (
+    <>
+      {isAdmin && (
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={onCoverFile}
+        />
+      )}
+
+      {/* Editor de portada: ajustar la foto con vista previa */}
+      {isAdmin && editor && (
+        <CoverEditor
+          initial={editor}
+          name={cat.name}
+          color={cat.color}
+          chips={chips}
+          saving={coverBusy}
+          onSave={saveCover}
+          onCancel={() => setEditor(null)}
+        />
+      )}
+
       {/* Buscador */}
       <input
         placeholder={`Buscar en ${cat.name}`}
@@ -151,6 +244,45 @@ export default function CategoryPage() {
           ]}
         />
       )}
+    </>
+  );
+
+  // Con portada: la foto arriba (con el nombre y los datos en cápsulas) y, arriba a la derecha,
+  // las cápsulas de ajustar / quitar. Sin portada: el encabezado de siempre y, en ese mismo lugar
+  // (arriba a la derecha), la cápsula "Portada"; ajustar y quitar no existen todavía.
+  if (cat.cover)
+    return (
+      <>
+        <CoverHero
+          cover={cat.cover}
+          pos={typeof cat.coverPos === "number" ? cat.coverPos : 50}
+          x={typeof cat.coverX === "number" ? cat.coverX : 50}
+          zoom={typeof cat.coverZoom === "number" ? cat.coverZoom : 1}
+          ar={cat.coverAr}
+          color={cat.color}
+          title={cat.name}
+          chips={chips}
+          onEdit={isAdmin ? openEditor : undefined}
+          onRemove={isAdmin ? removeCover : undefined}
+          busy={coverBusy}
+        />
+        <main>{content}</main>
+      </>
+    );
+
+  return (
+    <Page
+      title={cat.name}
+      subtitle={subtitle}
+      back
+      color={cat.color}
+      action={
+        isAdmin ? (
+          <CoverAddButton onClick={chooseCover} busy={coverBusy && !editor} />
+        ) : undefined
+      }
+    >
+      {content}
     </Page>
   );
 }

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { coverImgStyle } from "../../lib/coverImage";
 
 const P = {
   fill: "none",
@@ -10,6 +11,8 @@ const P = {
 
 /**
  * Tarjeta de lista: enlace (to) o botón (onClick). `folder` muestra un icono de carpeta minimalista.
+ * `cover` (imagen de la categoría) la dibuja desde la mitad de la tarjeta, con un degradado hacia la izquierda;
+ * entonces los datos (`badge`) van en una cápsula debajo del nombre. `coverPos` es el encuadre vertical (0–100).
  * `selected` la marca como elegida (atenuada, con borde y una palomita); `done` es una elegida que ya estaba guardada (no se puede tocar).
  */
 export default function ListCard({
@@ -21,11 +24,26 @@ export default function ListCard({
   title,
   subtitle,
   badge,
+  cover,
+  coverPos = 50,
+  coverX = 50,
+  coverZoom = 1,
   selected,
   done,
 }) {
   const body = (
     <>
+      {cover && (
+        <span className="cv-img" aria-hidden="true">
+          <img
+            src={cover}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            style={coverImgStyle({ pos: coverPos, x: coverX, zoom: coverZoom })}
+          />
+        </span>
+      )}
       {dot && <span className="dot" style={{ background: dot }} />}
       {folder && (
         <svg
@@ -42,8 +60,9 @@ export default function ListCard({
       <span className="grow">
         <b>{title}</b>
         {subtitle && <span className="mu block">{subtitle}</span>}
+        {cover && badge != null && <span className="pill">{badge}</span>}
       </span>
-      {badge != null && <span className="pill">{badge}</span>}
+      {!cover && badge != null && <span className="pill">{badge}</span>}
       {(selected || done) && (
         <svg
           className="sel-ic"
@@ -65,7 +84,13 @@ export default function ListCard({
       )}
     </>
   );
-  const cls = ["card", "row", (selected || done) && "sel", done && "done"]
+  const cls = [
+    "card",
+    "row",
+    cover && "cover",
+    (selected || done) && "sel",
+    done && "done",
+  ]
     .filter(Boolean)
     .join(" ");
   const style = border ? { borderLeft: `6px solid ${border}` } : undefined;
