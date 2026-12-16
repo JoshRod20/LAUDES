@@ -35,6 +35,7 @@ export default function AutoScroll({ getTarget, className = "", style }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(readSpeed);
   const [menu, setMenu] = useState(readMenu);
+  const [ended, setEnded] = useState(false); // se detuvo al final del canto
   const speedRef = useRef(speed);
   speedRef.current = speed;
 
@@ -84,6 +85,7 @@ export default function AutoScroll({ getTarget, className = "", style }) {
           const before = el.scrollTop;
           el.scrollBy({ top: px, behavior: "instant" });
           if (el.scrollTop === before) {
+            setEnded(true);
             setPlaying(false); // llegó al final
             return;
           }
@@ -126,11 +128,21 @@ export default function AutoScroll({ getTarget, className = "", style }) {
     if (!playing) {
       const el = getTarget();
       if (el && el.scrollTop + el.clientHeight >= el.scrollHeight - 2) {
+        setEnded(true);
         toast("No hay más canto para bajar");
         return;
       }
     }
+    setEnded(false);
     setPlaying((p) => !p);
+  };
+
+  /** Detiene el desplazamiento y vuelve al inicio del canto. */
+  const toTop = () => {
+    setPlaying(false);
+    setEnded(false);
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    getTarget()?.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" });
   };
 
   return (
@@ -140,6 +152,20 @@ export default function AutoScroll({ getTarget, className = "", style }) {
       role="group"
       aria-label="Desplazamiento automático"
     >
+      {/* Arriba del menú; también queda a mano cuando el canto llega al final */}
+      {((playing && menu) || (!playing && ended)) && (
+        <button
+          type="button"
+          className="to-top"
+          onClick={toTop}
+          aria-label="Subir al inicio del canto"
+          title="Subir al inicio"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 4h14M12 20V9M6.5 14.5L12 9l5.5 5.5" />
+          </svg>
+        </button>
+      )}
       {playing && (
         <button
           type="button"

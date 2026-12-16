@@ -175,7 +175,9 @@
   border-radius: 50%;
   background: transparent;
   color: var(--tx);
-  font: 700 1.3rem Figtree, sans-serif;
+  font:
+    700 1.3rem Figtree,
+    sans-serif;
   cursor: pointer;
 }
 .autoscroll button.fold {
@@ -199,11 +201,22 @@
   opacity: 0.35;
   cursor: default;
 }
+/* "Subir al inicio": botón aparte, encima del menú (en fila o en columna) */
+.autoscroll button.to-top {
+  position: absolute;
+  right: 3px;
+  bottom: calc(100% + 8px);
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
+}
 .autoscroll span {
   min-width: 18px;
   text-align: center;
   color: var(--mu);
-  font: 700 0.85rem Figtree, sans-serif;
+  font:
+    700 0.85rem Figtree,
+    sans-serif;
 }
 .autoscroll-space {
   height: 64px;
