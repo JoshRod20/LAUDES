@@ -68,6 +68,12 @@ const ICONS = {
       <path d="M10.5 9.5v5l4-2.5z" />
     </>
   ),
+  archive: (
+    <>
+      <rect x="3.5" y="5" width="17" height="4" rx="1" />
+      <path d="M5 9v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4" />
+    </>
+  ),
   share: (
     <>
       <circle cx="6" cy="12" r="2.5" />
@@ -79,9 +85,9 @@ const ICONS = {
 };
 
 /** Fila de acciones minimalistas (icono + etiqueta corta). items: [{icon, label, full, to?, href?, onClick?, danger?}] (href abre un enlace externo en otra pestaña) */
-export default function ActionBar({ items }) {
+export default function ActionBar({ items, grid }) {
   return (
-    <div className="actbar">
+    <div className={grid ? "actbar grid3" : "actbar"}>
       {items.map((it) => {
         const c = `act${it.danger ? " dg" : ""}`;
         const inner = (

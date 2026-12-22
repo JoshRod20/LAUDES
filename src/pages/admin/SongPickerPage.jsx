@@ -7,6 +7,8 @@ import Empty from "../../components/ui/Empty";
 import Field from "../../components/ui/Field";
 import ListCard from "../../components/ui/ListCard";
 import ToneCapo from "../../components/agenda/ToneCapo";
+import SongPreviewSheet from "../../components/music/SongPreviewSheet";
+import "../../styles/actions.css";
 import {
   COL,
   PART_LABEL,
@@ -109,6 +111,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
     moment: "", // hasta que se elija, los cantos marcados quedan "sin momento" (no pasan solos a Entrada)
     q: "",
   });
+  const [previewId, setPreviewId] = useState(null); // canto en vista previa
   const isMine = (i) => (mix ? i.part === part : !i.part);
   const set = (k, val) =>
     setF((p) => ({ ...p, [k]: val, ...(k === "cat" ? { sub: "" } : {}) }));
@@ -176,6 +179,36 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
     update(COL.agendas, agenda.id, {
       items: agenda.items.filter((_, n) => n !== ix),
     }).catch(() => toast("No se pudo quitar"));
+
+  /** La tarjeta de un canto con su botón de vista previa. */
+  const withPreview = (s, card) => (
+    <div className="pick">
+      {card}
+      <button
+        type="button"
+        className="ib peek"
+        onClick={() => setPreviewId(s.id)}
+        aria-label={`Vista previa de “${s.title}”`}
+        title="Vista previa"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </button>
+    </div>
+  );
+  const preview = previewId && getSong(previewId);
 
   return (
     <>
@@ -268,13 +301,16 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
             const s = getSong(p.songId);
             return s ? (
               <div key={p.songId}>
-                <ListCard
-                  onClick={() => toggle(s)}
-                  title={s.title}
-                  subtitle={`Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}${s.author ? " · " + s.author : ""}`}
-                  badge={keyName(s, p.key)}
-                  selected
-                />
+                {withPreview(
+                  s,
+                  <ListCard
+                    onClick={() => toggle(s)}
+                    title={s.title}
+                    subtitle={`Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}${s.author ? " · " + s.author : ""}`}
+                    badge={keyName(s, p.key)}
+                    selected
+                  />,
+                )}
                 <ToneCapo
                   song={s}
                   tone={p.key}
@@ -292,20 +328,23 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
         const already = saved.has(s.id);
         return (
           <div key={s.id}>
-            <ListCard
-              onClick={() => toggle(s)}
-              title={s.title}
-              subtitle={
-                already
-                  ? "Ya está en la agenda"
-                  : p
-                    ? `Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}${s.author ? " · " + s.author : ""}`
-                    : withAuthor(folderName(s), s)
-              }
-              badge={keyName(s, p ? p.key : s.key)}
-              selected={!!p}
-              done={already}
-            />
+            {withPreview(
+              s,
+              <ListCard
+                onClick={() => toggle(s)}
+                title={s.title}
+                subtitle={
+                  already
+                    ? "Ya está en la agenda"
+                    : p
+                      ? `Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}${s.author ? " · " + s.author : ""}`
+                      : withAuthor(folderName(s), s)
+                }
+                badge={keyName(s, p ? p.key : s.key)}
+                selected={!!p}
+                done={already}
+              />,
+            )}
             {p && (
               <ToneCapo
                 song={s}
@@ -325,6 +364,16 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
         </p>
       )}
       {!list.length && <Empty>No hay cantos que coincidan.</Empty>}
+      {preview && (
+        <SongPreviewSheet
+          song={preview}
+          tone={chosen(preview.id)?.key}
+          capo={chosen(preview.id)?.capo}
+          selected={!!chosen(preview.id)}
+          onToggle={saved.has(preview.id) ? undefined : () => toggle(preview)}
+          onClose={() => setPreviewId(null)}
+        />
+      )}
     </>
   );
 }

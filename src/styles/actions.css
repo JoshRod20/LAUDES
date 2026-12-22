@@ -40,3 +40,77 @@
 .card.is-pinned {
   border-color: var(--ch);
 }
+
+/* Historial: "Restablecer" dentro de la tarjeta, debajo de la cantidad de cantos.
+   El botón va superpuesto porque no puede ir dentro del enlace de la tarjeta. */
+.hist-item {
+  position: relative;
+  margin-bottom: 10px;
+}
+.hist-item > .card {
+  margin: 0;
+}
+.hist-item.adm > .card {
+  align-items: flex-start;
+  min-height: 108px;
+}
+.hist-item.adm .pill,
+.hist-restore {
+  width: 116px;
+  text-align: center;
+}
+.hist-restore {
+  position: absolute;
+  right: 15px;
+  bottom: 15px;
+  height: 34px;
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Selector de cantos: botón de vista previa dentro de la tarjeta */
+.pick {
+  position: relative;
+}
+.pick > .card {
+  padding-right: 64px;
+}
+.pick > .peek {
+  position: absolute;
+  right: 14px;
+  top: calc(50% - 5px); /* la tarjeta tiene 10px de margen abajo */
+  transform: translateY(-50%);
+}
+
+/* Hoja con la letra */
+.sheet.preview {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: 88dvh;
+}
+.preview-info {
+  margin: 0 0 8px 6px;
+}
+.preview-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 6px;
+}
+.preview-act {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+}
+.preview-act > .btn {
+  flex: 1;
+  margin: 0;
+}

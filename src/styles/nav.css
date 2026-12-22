@@ -237,3 +237,74 @@
     justify-content: center;
   }
 }
+
+/* ---------- Icono 3D solo en la pestaña activa: canto de perfil con el color del tema ---------- */
+nav#nav {
+  --nav-g1: color-mix(in srgb, var(--nav-on) 70%, #fff);
+  --nav-g2: var(--nav-on);
+  --nav-3d: color-mix(in srgb, var(--acc) 65%, #3a3a42); /* tono apagado, sin brillo */
+}
+.nav-defs {
+  position: absolute;
+}
+nav#nav .ic svg {
+  overflow: visible;
+}
+nav#nav a.on .ic svg {
+  stroke: var(--nav-g2);
+  transform: perspective(70px) rotateY(-18deg) rotateX(8deg);
+  /* canto grueso y nítido + sombra separada: se ve despegado de la pantalla */
+  filter: drop-shadow(-0.5px -0.5px 0 rgba(255, 255, 255, 0.45))
+    drop-shadow(0.8px 0.8px 0 var(--nav-3d))
+    drop-shadow(0.8px 0.8px 0 var(--nav-3d))
+    drop-shadow(0.7px 0.7px 0 color-mix(in srgb, var(--nav-3d) 75%, #000))
+    drop-shadow(0.7px 0.7px 0 color-mix(in srgb, var(--nav-3d) 60%, #000))
+    drop-shadow(4px 6px 3px rgba(0, 0, 0, 0.35));
+}
+nav#nav a.on .ic .f {
+  fill: url(#nav3d);
+}
+nav#nav a.on .ic .cut {
+  stroke: color-mix(in srgb, var(--acc) 70%, #000);
+}
+
+/* Celular: el icono activo crece y sobresale por encima de la barra.
+   Se agranda el SVG (no con scale) para que los bordes no se vean pixelados. */
+@media (max-width: 767px) {
+  nav#nav a.on .ic,
+  :root[data-navlabels="off"] nav#nav a.on .ic {
+    transform: translateY(-11px);
+    animation: ic-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  :root[data-navlabels="off"] nav#nav a.on .ic {
+    transform: translateY(-6px);
+  }
+  /* caja del mismo alto que antes: el icono crece centrado sin mover el texto */
+  nav#nav a.on .ic {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 24px;
+  }
+  nav#nav a.on .ic svg {
+    width: 37px;
+    height: 37px;
+    margin: -6.5px; /* crece sin mover el texto */
+    filter: drop-shadow(-0.6px -0.6px 0 rgba(255, 255, 255, 0.45))
+      drop-shadow(1.2px 1.2px 0 var(--nav-3d))
+      drop-shadow(1.2px 1.2px 0 var(--nav-3d))
+      drop-shadow(1px 1px 0 color-mix(in srgb, var(--nav-3d) 75%, #000))
+      drop-shadow(1px 1px 0 color-mix(in srgb, var(--nav-3d) 60%, #000))
+      drop-shadow(6px 9px 4px rgba(0, 0, 0, 0.35));
+  }
+}
+@keyframes ic-pop {
+  from {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav#nav a.on .ic {
+    animation: none;
+  }
+}

@@ -48,3 +48,26 @@ label {
   font-size: 0.88rem;
   color: var(--mu);
 }
+
+/* ---------- Pulsación: sin recuadro celeste; el elemento se hunde un poco ---------- */
+html {
+  -webkit-tap-highlight-color: transparent; /* se hereda a toda la app */
+}
+:where(button, a, [role="button"], summary) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    scale 0.12s ease,
+    opacity 0.12s ease;
+}
+/* Se usa `scale` (no transform) para no mover los botones que ya usan transform */
+:where(button:not(:disabled), a, [role="button"], summary):where(
+    :not(nav#nav a)
+  ):active {
+  scale: 0.96;
+  opacity: 0.85;
+}
+:where(a.card, button.card:not(:disabled)):active {
+  scale: 0.985;
+}

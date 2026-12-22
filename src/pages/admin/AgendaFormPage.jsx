@@ -106,6 +106,11 @@ function AgendaForm({ agenda }) {
       if (editing) {
         await update(COL.agendas, agenda.id, {
           ...data,
+          // Si cambia la fecha, vuelve a regirse solo por ella
+          ...(data.dateTime !== agenda.dateTime && {
+            archivedAt: null,
+            restoredAt: null,
+          }),
           items: migrateItems(agenda, type, parts, format),
         });
         toast("Agenda actualizada");

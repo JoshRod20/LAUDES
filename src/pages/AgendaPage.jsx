@@ -21,7 +21,7 @@ import {
   reorderMoments,
   shownMoment,
 } from "../lib/agenda";
-import { agendaWhen } from "../lib/dates";
+import { agendaWhen, isFuture } from "../lib/dates";
 import { capoOf } from "../lib/music";
 import { remove, update } from "../services/firestore";
 
@@ -169,6 +169,28 @@ export default function AgendaPage() {
       toast("No se pudo eliminar");
     }
   };
+  const archive = async () => {
+    if (
+      !(await ask({
+        title: "¿Pasar esta agenda al historial?",
+        message:
+          "Dejará de mostrarse en las agendas activas. Puedes regresarla desde el historial.",
+        confirmLabel: "Pasar",
+        danger: false,
+      }))
+    )
+      return;
+    try {
+      await update(COL.agendas, a.id, {
+        archivedAt: Date.now(),
+        restoredAt: null,
+      });
+      toast("Agenda pasada al historial", "success");
+      nav("/", { replace: true });
+    } catch {
+      toast("No se pudo pasar al historial");
+    }
+  };
   return (
     <Page
       title={a.title}
@@ -195,6 +217,7 @@ export default function AgendaPage() {
         </Empty>
       )}
       <ActionBar
+        grid={isAdmin}
         items={[
           ...(isAdmin
             ? [
@@ -225,6 +248,16 @@ export default function AgendaPage() {
                   label: "Compartir",
                   full: "Compartir agenda",
                   onClick: () => setShareOpen(true),
+                },
+              ]
+            : []),
+          ...(isAdmin && isFuture(a)
+            ? [
+                {
+                  icon: "archive",
+                  label: "Al historial",
+                  full: "Pasar agenda al historial",
+                  onClick: archive,
                 },
               ]
             : []),

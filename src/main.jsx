@@ -31,6 +31,8 @@ applyStoredPalette();
 applyStoredTypography();
 applyStoredNavLabels();
 captureInstallPrompt();
+// En iPhone, sin este oyente el efecto de pulsación (:active) no se ve
+document.addEventListener("touchstart", () => {}, { passive: true });
 
 // Enrutador de datos: permite avisar antes de salir de una pantalla con cambios sin guardar.
 // Una sola ruta comodín; las rutas de la app siguen en AppRoutes.jsx como siempre.

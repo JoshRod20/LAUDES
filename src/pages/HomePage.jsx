@@ -45,12 +45,11 @@ export default function HomePage() {
   // Los filtros siempre se muestran. Los títulos de Adoración y Animación solo si hay una próxima.
   const shown = GROUPS.filter((g) =>
     f === "all"
-      ? g === "mis" ||
-        agendas.some((a) => groupOf(a) === g && isFuture(a.dateTime))
+      ? g === "mis" || agendas.some((a) => groupOf(a) === g && isFuture(a))
       : g === f,
   );
   const pastCount = agendas.filter(
-    (a) => isPast(a.dateTime) && (f === "all" || groupOf(a) === f),
+    (a) => isPast(a) && (f === "all" || groupOf(a) === f),
   ).length;
 
   // Próximas actividades del calendario (solo se ven en pantallas anchas, en el panel lateral)
@@ -103,7 +102,7 @@ export default function HomePage() {
           </div>
           {shown.map((g) => {
             const list = agendas
-              .filter((a) => groupOf(a) === g && isFuture(a.dateTime))
+              .filter((a) => groupOf(a) === g && isFuture(a))
               .sort((x, y) => new Date(x.dateTime) - new Date(y.dateTime));
             return (
               <section key={g}>

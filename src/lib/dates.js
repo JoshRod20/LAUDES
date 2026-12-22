@@ -12,13 +12,21 @@ export const historyLimit = () => {
   d.setMonth(d.getMonth() - HISTORY_MONTHS);
   return d;
 };
-/** Una agenda sigue vigente hasta 24 horas después de su fecha y hora; luego pasa sola al historial. */
+/**
+ * Una agenda pasa al historial a la hora con la que está registrada, al día siguiente.
+ * Si se restablece cuando ese momento ya pasó, sale la próxima vez que llegue esa hora.
+ * El coordinador también puede pasarla a mano (archivedAt).
+ */
 const DAY = 864e5;
-export const isFuture = (s) => Date.now() < new Date(s).getTime() + DAY;
-export const isPast = (s) => {
-  const d = new Date(s);
-  return Date.now() >= d.getTime() + DAY && d >= historyLimit();
+export const expiresAt = (a, restoredAt = a.restoredAt || 0) => {
+  const end = new Date(a.dateTime).getTime() + DAY;
+  return restoredAt < end
+    ? end
+    : end + (Math.floor((restoredAt - end) / DAY) + 1) * DAY;
 };
+export const isFuture = (a) => !a.archivedAt && Date.now() < expiresAt(a);
+export const isPast = (a) =>
+  !isFuture(a) && new Date(a.dateTime) >= historyLimit();
 export const daysUntil = (d) => Math.round((d - startOfToday()) / 864e5);
 /** Una actividad sin repetición y sin fijar se quita al pasar su fecha. */
 export const isExpired = (e) =>

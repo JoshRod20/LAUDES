@@ -11,39 +11,43 @@ const P = {
   strokeLinejoin: "round",
 };
 
-/** Iconos del menú (mismo trazo que el resto de la app, se ven igual en todos los sistemas). */
+/**
+ * Iconos del menú con volumen. Las clases las usa nav.css:
+ * "f" = cara que se rellena, "cut" = detalle que se recorta sobre el relleno.
+ */
 const ICONS = {
   home: (
     <>
-      <path d="M4 11l8-7 8 7" />
-      <path d="M6 10v9h12v-9" />
-      <path d="M10 19v-5h4v5" />
+      <path className="f" d="M4 11l8-7 8 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.500z" />
+      <path className="cut" d="M10 19.5V15a2 2 0 0 1 4 0v4.500" />
     </>
   ),
   songs: (
     <>
       <path d="M9 18V6l10-2v12" />
-      <circle cx="6.5" cy="18" r="2.5" />
-      <circle cx="16.5" cy="16" r="2.5" />
+      <circle className="f" cx="6.5" cy="18" r="2.8" />
+      <circle className="f" cx="16.5" cy="16" r="2.8" />
     </>
   ),
   calendar: (
     <>
-      <rect x="4" y="5.5" width="16" height="14" rx="2.5" />
-      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+      <rect className="f" x="4" y="5.5" width="16" height="14.5" rx="3.5" />
+      <path d="M8.5 3.5v4M15.5 3.5v4" />
+      <path className="cut" d="M7 10.5h10M8.5 15h.01M12 15h.01M15.5 15h.01" />
     </>
   ),
   stats: (
     <>
-      <path d="M5 19.5V11M12 19.5V5M19 19.5v-6.5" />
-      <path d="M3.5 19.5h17" />
+      <rect className="f" x="3.5" y="11" width="4" height="9" rx="1.5" />
+      <rect className="f" x="10" y="4" width="4" height="16" rx="1.5" />
+      <rect className="f" x="16.5" y="13.5" width="4" height="6.5" rx="1.5" />
     </>
   ),
   settings: (
     <>
-      <path d="M5 8h9M18 8h1M5 16h1M10 16h9" />
-      <circle cx="16" cy="8" r="2" />
-      <circle cx="8" cy="16" r="2" />
+      <path d="M4 8h9M19 8h1M4 16h1M11 16h9" />
+      <circle className="f" cx="16" cy="8" r="2.8" />
+      <circle className="f" cx="8" cy="16" r="2.8" />
     </>
   ),
 };
@@ -77,6 +81,13 @@ export default function BottomNav() {
       <span className="brand" role="img" aria-label="LAUDES">
         <Brand size={44} />
       </span>
+      {/* Degradado compartido por los iconos activos */}
+      <svg className="nav-defs" width="0" height="0" aria-hidden="true">
+        <linearGradient id="nav3d" x1="0" y1="0" x2="0.35" y2="1">
+          <stop offset="0" style={{ stopColor: "var(--nav-g1)" }} />
+          <stop offset="1" style={{ stopColor: "var(--nav-g2)" }} />
+        </linearGradient>
+      </svg>
       <div style={{ "--i": last.current, "--n": tabs.length }}>
         <span
           className={`nav-pill${idx < 0 ? " off" : ""}`}
