@@ -58,7 +58,9 @@ export default function AppRoutes() {
             element={<AgendaItemEditPage />}
           />
           <Route path="evento/nuevo" element={<EventFormPage />} />
+          <Route path="evento/:eventId/editar" element={<EventFormPage />} />
           <Route path="aviso/nuevo" element={<NoticeFormPage />} />
+          <Route path="aviso/:noticeId/editar" element={<NoticeFormPage />} />
           <Route path="estadisticas" element={<StatsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

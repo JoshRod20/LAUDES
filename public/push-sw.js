@@ -7,13 +7,34 @@ self.addEventListener("push", (event) => {
     /* mensaje sin datos: se muestra el texto genérico */
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "LAUDES", {
-      body: data.body || "Hay novedades del coro",
-      icon: "/icon-192.png",
-      tag: data.tag,
-      data: { url: data.url || "/calendario" },
-    }),
+    (async () => {
+      let error = "";
+      try {
+        await self.registration.showNotification(data.title || "LAUDES", {
+          body: data.body || "Hay novedades del coro",
+          icon: "/icon-192.png",
+          tag: data.tag,
+          renotify: !!data.tag, // vuelve a sonar aunque reemplace a la anterior
+          data: { url: data.url || "/calendario" },
+        });
+      } catch (e) {
+        error = e.message;
+      }
+      // Informa a la app abierta (lo usa el botón "Probar")
+      const windows = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      windows.forEach((w) =>
+        w.postMessage({ type: "laudes-push", test: !!data.test, error }),
+      );
+    })(),
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "laudes-ping")
+    event.source?.postMessage({ type: "laudes-pong" });
 });
 
 self.addEventListener("notificationclick", (event) => {

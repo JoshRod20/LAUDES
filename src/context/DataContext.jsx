@@ -24,7 +24,10 @@ export function DataProvider({ children }) {
   );
   const sortedNotices = useMemo(
     () =>
-      [...notices.data].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
+      [...notices.data].sort(
+        (a, b) =>
+          !!b.pinned - !!a.pinned || (b.createdAt || 0) - (a.createdAt || 0),
+      ),
     [notices.data],
   );
   const { pending, markSeen } = useFlash(liveEvents, sortedNotices, ready);

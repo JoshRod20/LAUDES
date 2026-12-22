@@ -2,7 +2,7 @@ import Page from "../components/layout/Page";
 import EventCard from "../components/calendar/EventCard";
 import SortableEvents from "../components/calendar/SortableEvents";
 import NoticeCard from "../components/notices/NoticeCard";
-import PushCard from "../components/notices/PushCard"; // NUEVO
+import PushCard from "../components/notices/PushCard";
 import Button from "../components/ui/Button";
 import Empty from "../components/ui/Empty";
 import { COL } from "../config/constants";
@@ -38,8 +38,21 @@ export default function CalendarPage() {
       return;
     remove(COL.events, e.id).catch(() => toast("No se pudo eliminar"));
   };
-  const delNotice = (n) =>
+  const toggleNoticePin = (n) =>
+    update(COL.notices, n.id, { pinned: !n.pinned }).catch(() =>
+      toast("No se pudo guardar"),
+    );
+  const delNotice = async (n) => {
+    if (
+      !(await ask({
+        title: "¿Eliminar este aviso?",
+        message: "Esta acción no se puede deshacer.",
+        confirmLabel: "Eliminar",
+      }))
+    )
+      return;
     remove(COL.notices, n.id).catch(() => toast("No se pudo eliminar"));
+  };
 
   return (
     <Page title="Calendario" subtitle="Actividades y avisos del coro">
@@ -51,7 +64,9 @@ export default function CalendarPage() {
           </Button>
         </div>
       )}
-      <PushCard hideWhenOn /> {/* NUEVO */}
+
+      <PushCard hideWhenOn />
+
       <section className="zone">
         <h2>Actividades</h2>
         <SortableEvents
@@ -71,6 +86,7 @@ export default function CalendarPage() {
         ))}
         {!sorted.length && <Empty>No hay actividades en el calendario.</Empty>}
       </section>
+
       <section className="zone zone-notices">
         <h2>Avisos</h2>
         {notices.map((n) => (
@@ -78,6 +94,7 @@ export default function CalendarPage() {
             key={n.id}
             notice={n}
             admin={isAdmin}
+            onPin={() => toggleNoticePin(n)}
             onDelete={() => delNotice(n)}
           />
         ))}

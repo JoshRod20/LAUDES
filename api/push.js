@@ -13,14 +13,14 @@ const KINDS = {
   notice: {
     col: "notices",
     payload: (n) => ({
-      title: `Aviso: ${n.title}`,
+      title: `${n.updatedAt ? "Aviso actualizado" : "Aviso"}: ${n.title}`,
       body: String(n.message || "").slice(0, 300),
     }),
   },
   event: {
     col: "events",
     payload: (e) => ({
-      title: `Nueva actividad: ${e.title}`,
+      title: `${e.updatedAt ? "Actividad actualizada" : "Nueva actividad"}: ${e.title}`,
       body: [e.date.split("-").reverse().join("/"), hour12(e.time), e.place]
         .filter(Boolean)
         .join(" · "),
@@ -65,13 +65,16 @@ export default async function handler(req, res) {
       const k = Object.hasOwn(KINDS, kind) ? KINDS[kind] : null;
       if (!k || typeof id !== "string" || !/^[\w-]{1,128}$/.test(id))
         return res.status(400).json({ error: "request" });
-      // El texto se lee de Firestore y cada publicación se notifica una sola vez
+      // El texto se lee de Firestore; cada versión guardada se notifica una sola vez
       const ref = db().collection(k.col).doc(id);
       const data = await db().runTransaction(async (t) => {
         const snap = await t.get(ref);
-        if (!snap.exists || snap.data().notifiedAt) return null;
-        t.update(ref, { notifiedAt: Date.now() });
-        return snap.data();
+        if (!snap.exists) return null;
+        const d = snap.data();
+        const version = d.updatedAt || d.createdAt || 0;
+        if (d.notifiedVersion === version) return null;
+        t.update(ref, { notifiedVersion: version });
+        return d;
       });
       if (!data) return res.status(409).json({ error: "already-or-missing" });
       const result = await sendToAll({

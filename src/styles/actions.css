@@ -1,0 +1,42 @@
+/* Botones de fijar, editar y eliminar en actividades y avisos */
+.card.row.has-actions {
+  flex-wrap: wrap;
+  cursor: default;
+}
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  border-top: 1px solid var(--ln);
+  padding-top: 10px;
+}
+.ib {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--ln);
+  background: var(--bg);
+  color: var(--mu);
+  cursor: pointer;
+}
+.ib.on {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+.ib.dg:hover {
+  color: #c0392b;
+  border-color: #c0392b;
+}
+.pin-mark {
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: 5px;
+  color: var(--ch);
+}
+.card.is-pinned {
+  border-color: var(--ch);
+}

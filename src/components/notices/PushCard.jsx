@@ -7,6 +7,7 @@ import {
   onPushChange,
   pushEnabled,
   pushSupported,
+  testPush,
 } from "../../lib/push";
 
 /** Activar o quitar las notificaciones en este dispositivo. Con hideWhenOn solo invita a activarlas. */
@@ -15,6 +16,7 @@ export default function PushCard({ hideWhenOn = false }) {
   const { ios, installed } = useInstall();
   const [on, setOn] = useState(pushEnabled);
   const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
   useEffect(() => onPushChange(() => setOn(pushEnabled())), []);
 
   const supported = pushSupported();
@@ -34,6 +36,17 @@ export default function PushCard({ hideWhenOn = false }) {
           ? "No diste permiso para las notificaciones"
           : `No se pudo completar: ${e.message}`,
       );
+    }
+    setBusy(false);
+  };
+
+  const test = async () => {
+    setBusy(true);
+    setResult("Probando…");
+    try {
+      setResult(await testPush());
+    } catch (e) {
+      setResult(`No se pudo probar: ${e.message}`);
     }
     setBusy(false);
   };
@@ -61,6 +74,16 @@ export default function PushCard({ hideWhenOn = false }) {
         >
           {on ? "Desactivar" : "Activar"}
         </button>
+      )}
+      {on && !hideWhenOn && (
+        <button type="button" className="btn" onClick={test} disabled={busy}>
+          Probar
+        </button>
+      )}
+      {on && result && (
+        <div className="mu" role="status">
+          {result}
+        </div>
       )}
     </div>
   );
