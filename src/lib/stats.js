@@ -1,4 +1,9 @@
-import { AGENDA_TYPES, LITURGICAL, MOMENTS } from "../config/constants";
+import {
+  AGENDA_TYPES,
+  FIXED_MOMENTS,
+  LITURGICAL,
+  MOMENTS,
+} from "../config/constants";
 import { isOther } from "./category";
 import { itemPart, momentOf } from "./agenda";
 import { noteIndex } from "./music";
@@ -131,7 +136,7 @@ export function computeStats({ songs, categories, agendas, events, notices }) {
       if (!catById.size && !songs.length) return;
       items++;
       useCount.set(it.songId, (useCount.get(it.songId) || 0) + 1);
-      const m = momentOf(itemPart(a, it), it.moment);
+      const m = momentOf(itemPart(a, it), it.moment, a.format);
       if (!momentSongs.has(m)) momentSongs.set(m, new Map());
       const ms = momentSongs.get(m);
       ms.set(it.songId, (ms.get(it.songId) || 0) + 1);
@@ -147,10 +152,7 @@ export function computeStats({ songs, categories, agendas, events, notices }) {
           b.count - a.count || a.song.title.localeCompare(b.song.title, "es"),
       );
   const momentNames = [
-    ...MOMENTS,
-    ...Object.values(AGENDA_TYPES)
-      .map((t) => t.moment)
-      .filter(Boolean),
+    ...new Set([...MOMENTS, ...Object.values(FIXED_MOMENTS)]),
   ];
   const byMoment = momentNames.map((name) => {
     const ms = momentSongs.get(name) || new Map();

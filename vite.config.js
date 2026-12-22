@@ -8,7 +8,7 @@ const pkg = JSON.parse(
 );
 
 export default defineConfig({
-    // Versión visible en Ajustes → Acerca de LAUDES
+  // Versión visible en Ajustes → Acerca de LAUDES
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
@@ -80,9 +80,9 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webmanifest}"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
+        importScripts: ["push-sw.js"], // notificaciones push
         navigateFallback: "/index.html",
-        // Las rutas internas de Firebase Auth no deben recibir el index.html
-        navigateFallbackDenylist: [/^\/__\//],
+        navigateFallbackDenylist: [/^\/__\//, /^\/api\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/,

@@ -16,7 +16,7 @@ const line = (i) => {
 export function agendaBlocks(a, getSong) {
   const list = playlistOf(a, getSong).map((i) => ({
     ...i,
-    label: momentOf(i.part, i.moment),
+    label: momentOf(i.part, i.moment, a.format),
   }));
   const mix = a.type === "mix";
   const out = [];

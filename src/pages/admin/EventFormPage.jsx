@@ -8,12 +8,14 @@ import { COL } from "../../config/constants";
 import { useData } from "../../context/DataContext";
 import { useToast } from "../../context/ToastContext";
 import useForm from "../../hooks/useForm";
+import usePushNotify from "../../hooks/usePushNotify";
 import { toISO } from "../../lib/dates";
 import { create } from "../../services/firestore";
 
 export default function EventFormPage() {
   const toast = useToast(),
     nav = useNavigate();
+  const pushNotify = usePushNotify();
   const { events } = useData();
   const {
     values: v,
@@ -27,6 +29,7 @@ export default function EventFormPage() {
     repeat: "",
     every: 1,
     pinned: false,
+    notify: true,
   });
   // Una actividad que se fija entra al final de las fijadas; luego se puede mover arrastrando
   const lastOrder = Math.max(
@@ -41,7 +44,7 @@ export default function EventFormPage() {
       ? Math.min(99, Math.max(1, parseInt(v.every) || 1))
       : 1;
     try {
-      await create(COL.events, {
+      const ref = await create(COL.events, {
         title: v.title.trim(),
         date: v.date,
         time: v.time || "19:00",
@@ -52,6 +55,7 @@ export default function EventFormPage() {
         ...(v.pinned ? { order: lastOrder + 1 } : {}),
       });
       toast("Actividad agregada");
+      if (v.notify) pushNotify("event", ref.id);
       nav(-1);
     } catch {
       toast("No se pudo guardar");
@@ -93,8 +97,17 @@ export default function EventFormPage() {
         <p className="mu">
           Las fijadas salen primero y se pueden ordenar arrastrando. Sin repetir
           ni fijar, la tarjeta se quita después de la fecha. Se avisa en Inicio
-          2 días antes.
+          2 días antes, y el día anterior se envía una notificación de
+          recordatorio.
         </p>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={v.notify}
+            onChange={(e) => set("notify", e.target.checked)}
+          />{" "}
+          Enviar notificación al coro
+        </label>
         <Button type="submit">Guardar actividad</Button>
       </form>
     </Page>

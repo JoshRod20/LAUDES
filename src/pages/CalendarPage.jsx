@@ -2,6 +2,7 @@ import Page from "../components/layout/Page";
 import EventCard from "../components/calendar/EventCard";
 import SortableEvents from "../components/calendar/SortableEvents";
 import NoticeCard from "../components/notices/NoticeCard";
+import PushCard from "../components/notices/PushCard"; // NUEVO
 import Button from "../components/ui/Button";
 import Empty from "../components/ui/Empty";
 import { COL } from "../config/constants";
@@ -50,7 +51,7 @@ export default function CalendarPage() {
           </Button>
         </div>
       )}
-
+      <PushCard hideWhenOn /> {/* NUEVO */}
       <section className="zone">
         <h2>Actividades</h2>
         <SortableEvents
@@ -70,7 +71,6 @@ export default function CalendarPage() {
         ))}
         {!sorted.length && <Empty>No hay actividades en el calendario.</Empty>}
       </section>
-
       <section className="zone zone-notices">
         <h2>Avisos</h2>
         {notices.map((n) => (

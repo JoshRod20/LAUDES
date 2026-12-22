@@ -6,8 +6,10 @@ import Button from "../../components/ui/Button";
 import Field from "../../components/ui/Field";
 import TimeField from "../../components/ui/TimeField";
 import {
+  AGENDA_CHOICES,
   AGENDA_TYPES,
   COL,
+  MASS_FORMATS,
   MIX_PARTS,
   MIX_SLOTS,
   PART_LABEL,
@@ -32,12 +34,22 @@ function AgendaForm({ agenda }) {
   const tipo = useSearchParams()[0].get("tipo");
   const toast = useToast(),
     nav = useNavigate();
-  const [type, setType] = useState(
-    AGENDA_TYPES[agenda?.type]
-      ? agenda.type
-      : AGENDA_TYPES[tipo]
-        ? tipo
-        : "mis",
+  // Opción elegida en "Tipo de agenda": la de misa se divide en normal, cuaresmal y del Santísimo
+  const [choiceId, setChoiceId] = useState(() => {
+    if (agenda?.type === "mis")
+      return (
+        AGENDA_CHOICES.find(
+          (c) => c.type === "mis" && c.format === agenda.format,
+        ) || AGENDA_CHOICES[0]
+      ).id;
+    const want = agenda?.type || tipo;
+    return AGENDA_CHOICES.some((c) => c.id === want) ? want : "mis";
+  });
+  const choice = AGENDA_CHOICES.find((c) => c.id === choiceId);
+  const type = choice.type;
+  // Formato de la misa dentro de una agenda mixta
+  const [mixFormat, setMixFormat] = useState(
+    MASS_FORMATS[agenda?.format] ? agenda.format : "normal",
   );
   const [date0, time0] = (agenda?.dateTime || "").split("T");
   const { values: v, bind } = useForm({
@@ -53,10 +65,14 @@ function AgendaForm({ agenda }) {
         : agenda
           ? [agenda.type, agenda.type === "mis" ? "ad" : "mis"]
           : ["mis", "ad"];
-    return [p[0] || "", p[1] || "", p[2] || ""];
+    return [p[0] || "", p[1] || "", p[2] || "", p[3] || ""];
   });
   const [busy, setBusy] = useState(false);
-  const t = AGENDA_TYPES[type];
+  const t = {
+    ...AGENDA_TYPES[type],
+    ...choice,
+    label: AGENDA_TYPES[type].label,
+  };
 
   const setSlot = (i, val) =>
     setOrder((o) => o.map((x, n) => (n === i ? val : x)));
@@ -70,9 +86,17 @@ function AgendaForm({ agenda }) {
     if (!v.time) return toast("Elige una hora válida");
     if (type === "mix" && parts.length < 2)
       return toast("Una agenda mixta necesita al menos 2 partes");
+    // Solo importa si hay una parte de misa
+    const format =
+      type === "mis"
+        ? choice.format
+        : type === "mix" && parts.includes("mis")
+          ? mixFormat
+          : "normal";
     const data = {
       title: v.title.trim(),
       type,
+      format,
       parts: type === "mix" ? parts : [],
       dateTime: `${v.date}T${v.time}`,
       place: (v.place || "").trim(),
@@ -82,7 +106,7 @@ function AgendaForm({ agenda }) {
       if (editing) {
         await update(COL.agendas, agenda.id, {
           ...data,
-          items: migrateItems(agenda, type, parts),
+          items: migrateItems(agenda, type, parts, format),
         });
         toast("Agenda actualizada");
         nav(`/agenda/${agenda.id}`, { replace: true });
@@ -107,21 +131,25 @@ function AgendaForm({ agenda }) {
         <Field
           label="Tipo de agenda"
           as="select"
-          value={type}
-          onChange={(e) => setType(e.target.value)}
+          value={choiceId}
+          onChange={(e) => setChoiceId(e.target.value)}
         >
-          {Object.entries(AGENDA_TYPES).map(([k, x]) => (
-            <option key={k} value={k}>
-              {x.choice}
+          {AGENDA_CHOICES.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.label}
             </option>
           ))}
         </Field>
-        {editing && type !== agenda.type && (agenda.items || []).length > 0 && (
-          <p className="mu hint">
-            Los cantos ya agregados se conservan y se acomodan a la nueva
-            agenda.
-          </p>
-        )}
+        {editing &&
+          (type !== agenda.type ||
+            (type === "mis" &&
+              choice.format !== (agenda.format || "normal"))) &&
+          (agenda.items || []).length > 0 && (
+            <p className="mu hint">
+              Los cantos ya agregados se conservan y se acomodan a la nueva
+              agenda.
+            </p>
+          )}
 
         <Field
           label={t.nameLabel}
@@ -151,6 +179,21 @@ function AgendaForm({ agenda }) {
               )}
             </Field>
           ))}
+
+        {type === "mix" && order.includes("mis") && (
+          <Field
+            label="Formato de la misa"
+            as="select"
+            value={mixFormat}
+            onChange={(e) => setMixFormat(e.target.value)}
+          >
+            {Object.entries(MASS_FORMATS).map(([k, x]) => (
+              <option key={k} value={k}>
+                {k === "normal" ? "Normal" : x.label}
+              </option>
+            ))}
+          </Field>
+        )}
 
         <Field label="Fecha" type="date" {...bind("date")} />
         <TimeField label="Hora" {...bind("time")} />

@@ -19,6 +19,7 @@ import {
   playlistOf,
   reorderGroup,
   reorderMoments,
+  shownMoment,
 } from "../lib/agenda";
 import { agendaWhen } from "../lib/dates";
 import { capoOf } from "../lib/music";
@@ -41,6 +42,7 @@ export default function AgendaPage() {
       ...it,
       ix,
       part: itemPart(a, it),
+      moment: shownMoment(a, it), // "Aleluya/Meditación" de agendas antiguas → "Aleluya"
       song: getSong(it.songId),
     }))
     .filter((i) => i.song);

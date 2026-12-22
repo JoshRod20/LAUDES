@@ -1,13 +1,37 @@
-import { AGENDA_TYPES, MOMENTS, normMoment } from "../config/constants";
+import {
+  MOMENT_SWAPS,
+  MASS_FORMATS,
+  fixedMomentOf,
+  momentsFor,
+  normMoment,
+} from "../config/constants";
 
 /** Partes de una agenda en orden: una sola, o las 2-3 de una mixta. */
 export const partsOf = (a) =>
   a.type === "mix" ? (a.parts?.length ? a.parts : ["mis"]) : [a.type];
 
+/** Formato de la misa de una agenda ("normal" si no tiene). */
+export const formatOf = (a) => (MASS_FORMATS[a?.format] ? a.format : "normal");
+
+/** Momento de la misa válido para el formato: si no existe en él, su equivalente (Aleluya ↔ Honor y gloria…). */
+export const fitMoment = (current, format) => {
+  const list = momentsFor(format);
+  const m = normMoment(current);
+  if (list.includes(m)) return m;
+  const alt = MOMENT_SWAPS[m];
+  return list.includes(alt) ? alt : list[0];
+};
+
 /** Momento que le toca a un canto según la parte (adoración/animación son fijos). */
-export const momentOf = (part, current) =>
-  AGENDA_TYPES[part]?.moment ||
-  (MOMENTS.includes(normMoment(current)) ? normMoment(current) : MOMENTS[0]);
+export const momentOf = (part, current, format) =>
+  fixedMomentOf(part) || fitMoment(current, format);
+
+/**
+ * Momento con el que se muestra un canto guardado: en la misa, el que corresponde al formato
+ * (así "Aleluya/Meditación" de agendas antiguas se ve como "Aleluya"); en las demás partes, el guardado.
+ */
+export const shownMoment = (a, it, part = itemPart(a, it)) =>
+  part === "mis" ? fitMoment(it.moment, a.format) : normMoment(it.moment);
 
 /** Sección de Inicio a la que pertenece: las mixtas van con las agendas normales. */
 export const groupOf = (a) => (a.type === "mix" ? "mis" : a.type);
@@ -19,12 +43,12 @@ export const itemPart = (a, it) => {
 };
 
 /** Reacomoda los cantos ya agregados cuando el coordinador cambia el tipo o las partes. */
-export function migrateItems(old, type, parts) {
+export function migrateItems(old, type, parts, format = "normal") {
   const target = type === "mix" ? parts : [type];
   return (old.items || []).map((it) => {
     const prev = itemPart(old, it);
     const part = target.includes(prev) ? prev : target[0];
-    const n = { ...it, moment: momentOf(part, it.moment) };
+    const n = { ...it, moment: momentOf(part, it.moment, format) };
     delete n.part;
     if (type === "mix") n.part = part;
     return n;
@@ -50,10 +74,11 @@ export function reorderGroup(items, order) {
  * (campo `momentOrder`) y, después, los demás en el orden litúrgico de siempre.
  */
 export function momentsOf(a) {
-  const mine = [...new Set((a.momentOrder || []).map(normMoment))].filter((m) =>
-    MOMENTS.includes(m),
-  );
-  return [...mine, ...MOMENTS.filter((m) => !mine.includes(m))];
+  const all = momentsFor(a.format);
+  const mine = [
+    ...new Set((a.momentOrder || []).map((m) => fitMoment(m, a.format))),
+  ].filter((m) => all.includes(m));
+  return [...mine, ...all.filter((m) => !mine.includes(m))];
 }
 
 /**
@@ -82,13 +107,16 @@ export function playlistOf(a, getSong) {
   const rank = (i) =>
     parts.indexOf(i.part) * 100 + Math.max(0, moments.indexOf(i.moment));
   return (a.items || [])
-    .map((it, ix) => ({
-      ...it,
-      ix,
-      moment: normMoment(it.moment), // agendas antiguas: "Aleluya" y "Meditación" ahora son "Aleluya/Meditación"
-      part: itemPart(a, it),
-      song: getSong(it.songId),
-    }))
+    .map((it, ix) => {
+      const part = itemPart(a, it);
+      return {
+        ...it,
+        ix,
+        moment: shownMoment(a, it, part), // agendas antiguas: "Aleluya/Meditación" → "Aleluya"
+        part,
+        song: getSong(it.songId),
+      };
+    })
     .filter((i) => i.song)
     .sort((x, y) => rank(x) - rank(y));
 }

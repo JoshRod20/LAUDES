@@ -7,10 +7,15 @@ import Empty from "../../components/ui/Empty";
 import Field from "../../components/ui/Field";
 import ListCard from "../../components/ui/ListCard";
 import ToneCapo from "../../components/agenda/ToneCapo";
-import { AGENDA_TYPES, COL, MOMENTS, PART_LABEL } from "../../config/constants";
+import {
+  COL,
+  PART_LABEL,
+  fixedMomentOf,
+  momentsFor,
+} from "../../config/constants";
 import { useData } from "../../context/DataContext";
 import { useToast } from "../../context/ToastContext";
-import { itemPart, partsOf } from "../../lib/agenda";
+import { itemPart, partsOf, shownMoment } from "../../lib/agenda";
 import { capoOf, capoText, keyName, toSharp } from "../../lib/music";
 import { byTitle, filterSongs } from "../../lib/text";
 import { update } from "../../services/firestore";
@@ -117,7 +122,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
     );
   };
   const cat = categories.find((c) => c.id === f.cat);
-  const fixed = AGENDA_TYPES[part]?.moment; // adoración y animación tienen momento fijo
+  const fixed = fixedMomentOf(part); // las partes que no son misa tienen momento fijo
   const limit = mix ? 12 : 80; // en mixtas hay varios apartados: listas más cortas
   const all = byTitle(
     filterSongs(
@@ -136,6 +141,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
       ...it,
       ix,
       part: itemPart(agenda, it),
+      moment: shownMoment(agenda, it),
       song: getSong(it.songId),
     }))
     .filter((i) => i.song && i.part === part);
@@ -235,7 +241,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked }) {
           <option value="" disabled>
             Elige el momento
           </option>
-          {MOMENTS.map((m) => (
+          {momentsFor(agenda.format).map((m) => (
             <option key={m}>{m}</option>
           ))}
         </Field>

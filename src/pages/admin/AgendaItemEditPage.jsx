@@ -8,16 +8,15 @@ import Field from "../../components/ui/Field";
 import ListCard from "../../components/ui/ListCard";
 import ToneCapo from "../../components/agenda/ToneCapo";
 import {
-  AGENDA_TYPES,
   COL,
-  MOMENTS,
   PART_LABEL,
-  normMoment,
+  fixedMomentOf,
+  momentsFor,
 } from "../../config/constants";
 import { useData } from "../../context/DataContext";
 import { useToast } from "../../context/ToastContext";
 import useUnsavedGuard from "../../hooks/useUnsavedGuard"; // CAMBIOS SIN GUARDAR
-import { itemPart, momentOf, partsOf } from "../../lib/agenda";
+import { fitMoment, itemPart, momentOf, partsOf } from "../../lib/agenda";
 import { capoOf, keyName, toSharp } from "../../lib/music";
 import { byTitle, filterSongs } from "../../lib/text";
 import { update } from "../../services/firestore";
@@ -48,11 +47,8 @@ function ItemForm({ agenda, index, item }) {
 
   const [songId, setSongId] = useState(item.songId);
   const [part, setPart] = useState(itemPart(agenda, item));
-  const [moment, setMoment] = useState(
-    MOMENTS.includes(normMoment(item.moment))
-      ? normMoment(item.moment)
-      : MOMENTS[0],
-  );
+  const moments = momentsFor(agenda.format);
+  const [moment, setMoment] = useState(fitMoment(item.moment, agenda.format));
   // Tono y capotrasto con los que se va a cantar (se muestran directamente, ya elegidos)
   const [key, setKey] = useState(toSharp(item.key || current?.key || ""));
   const [capo, setCapo] = useState(capoOf(current, item.capo));
@@ -69,7 +65,7 @@ function ItemForm({ agenda, index, item }) {
     setF((p) => ({ ...p, [k]: val, ...(k === "cat" ? { sub: "" } : {}) }));
   const on = (k) => (e) => set(k, e.target.value);
   const cat = categories.find((c) => c.id === f.cat);
-  const fixed = AGENDA_TYPES[part]?.moment; // adoración y animación tienen momento fijo
+  const fixed = fixedMomentOf(part); // las partes que no son misa tienen momento fijo
   const chosen = getSong(songId);
 
   // Al cambiar por otro canto, arranca con el tono y el capotrasto de ese canto.
@@ -99,7 +95,7 @@ function ItemForm({ agenda, index, item }) {
     const next = {
       ...item,
       songId: chosen.id,
-      moment: momentOf(part, moment),
+      moment: momentOf(part, moment, agenda.format),
       key: toSharp(key || chosen.key),
       capo,
     };
@@ -163,7 +159,7 @@ function ItemForm({ agenda, index, item }) {
           value={moment}
           onChange={(e) => setMoment(e.target.value)}
         >
-          {MOMENTS.map((m) => (
+          {moments.map((m) => (
             <option key={m}>{m}</option>
           ))}
         </Field>
@@ -233,4 +229,3 @@ function ItemForm({ agenda, index, item }) {
     </Page>
   );
 }
-  

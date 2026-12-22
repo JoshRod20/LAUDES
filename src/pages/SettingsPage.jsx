@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { resetSeen } from "../hooks/useFlash";
 import useInstall from "../hooks/useInstall";
+import { keepAwakeSupported, useKeepAwakePref } from "../hooks/useKeepAwake";
 import useNavLabels from "../hooks/useNavLabels";
 import useSongView from "../hooks/useSongView";
 import useNotation from "../hooks/useNotation";
@@ -14,6 +15,7 @@ import useTheme, {
   PALETTE_GROUPS,
   usePalette,
 } from "../hooks/useTheme";
+import PushCard from "../components/notices/PushCard";
 import { useFont, useTextScale } from "../hooks/useTypography";
 import { FONTS, TEXT_SCALE } from "../lib/typography";
 
@@ -31,6 +33,7 @@ export default function SettingsPage() {
   const [navLabels, setNavLabels] = useNavLabels();
   const songView = useSongView("page");
   const { installed, canInstall, ios, install } = useInstall();
+  const [keepAwake, setKeepAwake] = useKeepAwakePref();
 
   const doInstall = async () => {
     if (await install()) toast("App instalada");
@@ -228,6 +231,7 @@ export default function SettingsPage() {
 
       <section className="zone">
         <h2>Aplicación</h2>
+        <PushCard />
         <div className="card set">
           <div className="set-tx">
             <b>Instalar en el dispositivo</b>
@@ -245,6 +249,27 @@ export default function SettingsPage() {
             <button type="button" className="btn" onClick={doInstall}>
               Instalar
             </button>
+          )}
+        </div>
+        <div className="card set">
+          <div className="set-tx">
+            <b>Mantener la pantalla encendida</b>
+            <div className="mu">
+              {keepAwakeSupported()
+                ? "Evita que el dispositivo se apague o se bloquee mientras la app está abierta. Se recuerda en este dispositivo."
+                : "Este navegador no permite mantener la pantalla encendida. Prueba con la última versión de Chrome, Edge o Safari."}
+            </div>
+          </div>
+          {keepAwakeSupported() && (
+            <Segmented
+              label="Mantener la pantalla encendida"
+              value={keepAwake ? "on" : "off"}
+              options={[
+                ["on", "Sí"],
+                ["off", "No"],
+              ]}
+              onChange={(v) => setKeepAwake(v === "on")}
+            />
           )}
         </div>
         <div className="card set">
