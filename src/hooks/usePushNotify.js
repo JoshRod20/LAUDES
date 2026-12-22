@@ -18,6 +18,6 @@ export default function usePushNotify() {
             : "Publicado. Aún nadie activó las notificaciones",
         ),
       )
-      .catch(() => toast("Se publicó, pero no se pudo enviar la notificación"));
+      .catch((e) => toast(`Se publicó, pero no se envió: ${e.message}`));
   };
 }
