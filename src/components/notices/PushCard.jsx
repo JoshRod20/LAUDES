@@ -32,7 +32,7 @@ export default function PushCard({ hideWhenOn = false }) {
       toast(
         e.message === "denied"
           ? "No diste permiso para las notificaciones"
-          : "No se pudo completar. Revisa tu conexión",
+          : `No se pudo completar: ${e.message}`,
       );
     }
     setBusy(false);
