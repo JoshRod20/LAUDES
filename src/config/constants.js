@@ -102,12 +102,21 @@ export const MOMENT_ALIASES = {
   Adoración: "Exposición del Santísimo",
 };
 export const normMoment = (m) => MOMENT_ALIASES[m] || m;
+/**
+ * Nombre que se muestra en pantalla. La clave guardada en las agendas no cambia,
+ * para que los cantos ya guardados sigan en su mismo lugar.
+ */
+export const MOMENT_LABELS = {
+  "Oración al Santísimo": "Adoración al Santísimo",
+  "Adoración al Santísimo": "Bendición del Santísimo",
+};
+export const momentLabel = (m) => MOMENT_LABELS[m] || m;
 /** Al cambiar el formato de una agenda, el momento equivalente en el otro formato. */
 export const MOMENT_SWAPS = {
   Aleluya: "Honor y gloria",
   "Honor y gloria": "Aleluya",
   Viacrucis: "Comunión",
-  "Exposición del Santísimo": ["Adoración al Santísimo", "Comunión"],
+  "Exposición del Santísimo": ["Oración al Santísimo", "Comunión"],
   "Procesión del Santísimo": "Comunión",
   Bendición: ["A tan grande", "Comunión"],
   "Entrada del Santísimo": ["Exposición del Santísimo", "Comunión"],

@@ -1,3 +1,4 @@
+import { momentLabel } from "../config/constants";
 import {
   AGENDA_TYPES,
   FIXED_MOMENTS,
@@ -158,7 +159,7 @@ export function computeStats({ songs, categories, agendas, events, notices }) {
     const ms = momentSongs.get(name) || new Map();
     return {
       id: name,
-      name,
+      name: momentLabel(name),
       count: [...ms.values()].reduce((n, x) => n + x, 0),
       top: rank(ms).slice(0, 8),
     };

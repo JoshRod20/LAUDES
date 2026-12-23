@@ -1,3 +1,4 @@
+import { momentLabel } from "../config/constants";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Page from "../components/layout/Page";
@@ -149,7 +150,7 @@ export default function SongPage() {
 
   return (
     <Page
-      title={moment ? `${moment}: ${song.title}` : song.title}
+      title={moment ? `${momentLabel(moment)}: ${song.title}` : song.title}
       subtitle={`Tono original: ${keyName(song, song.key, notation)}`}
       meta={song.author}
       back

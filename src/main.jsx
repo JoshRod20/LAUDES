@@ -22,7 +22,9 @@ import "./styles/cover.css"; // portadas de categoría
 import "./styles/efectos.css"; // pulsación, filtros y tarjetas
 import "./styles/inicio.css"; // filtros de Inicio y botón "Nueva agenda"
 import "./styles/notify.css"; // SIEMPRE al final, después de palettes.css
+import "./styles/navidad.css"; // nieve de temporada
 import App from "./App";
+import Nieve from "./components/navidad/Nieve";
 import { applyStoredTheme, applyStoredPalette } from "./hooks/useTheme";
 import { applyStoredTypography } from "./lib/typography";
 import { applyStoredNavLabels } from "./hooks/useNavLabels";
@@ -38,7 +40,17 @@ document.addEventListener("touchstart", () => {}, { passive: true });
 
 // Enrutador de datos: permite avisar antes de salir de una pantalla con cambios sin guardar.
 // Una sola ruta comodín; las rutas de la app siguen en AppRoutes.jsx como siempre.
-const router = createBrowserRouter([{ path: "*", element: <App /> }]);
+const router = createBrowserRouter([
+  {
+    path: "*",
+    element: (
+      <>
+        <App />
+        <Nieve />
+      </>
+    ),
+  },
+]);
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

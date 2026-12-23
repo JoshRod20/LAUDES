@@ -1,3 +1,4 @@
+import { momentLabel } from "../config/constants";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Page from "../components/layout/Page";
@@ -98,7 +99,7 @@ export default function AgendaPage() {
     if (!options) return group(list, part);
     // La adoración con estructura tiene un orden fijo; en la misa se puede acomodar
     const sections = (part === "mis" ? moments : options)
-      .map((m) => ({ id: m, title: m, l: list.filter((i) => i.moment === m) }))
+      .map((m) => ({ id: m, title: momentLabel(m), l: list.filter((i) => i.moment === m) }))
       .filter((x) => x.l.length)
       .map((x) => ({
         id: x.id,

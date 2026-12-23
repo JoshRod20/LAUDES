@@ -43,7 +43,7 @@ export const momentOf = (part, current, a) => {
   const list = momentsOfPart(part, a);
   if (!list) return fixedMomentOf(part);
   if (part === "mis") return fitMoment(current, massFormat(a));
-  return list.includes(current) ? current : "Adoración al Santísimo";
+  return list.includes(current) ? current : "Oración al Santísimo";
 };
 
 /**

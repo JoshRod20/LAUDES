@@ -1,3 +1,4 @@
+import { momentLabel } from "../../config/constants";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import useNotation from "../../hooks/useNotation";
@@ -83,7 +84,7 @@ export default function SongFullscreen({
     else onPrev?.();
   };
 
-  const title = moment ? `${moment}: ${song.title}` : song.title;
+  const title = moment ? `${momentLabel(moment)}: ${song.title}` : song.title;
 
   return createPortal(
     <div

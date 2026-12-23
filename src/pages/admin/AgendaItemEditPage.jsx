@@ -1,3 +1,4 @@
+import { momentLabel } from "../../config/constants";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Page from "../../components/layout/Page";
@@ -160,7 +161,9 @@ function ItemForm({ agenda, index, item }) {
           onChange={(e) => setMoment(e.target.value)}
         >
           {moments.map((m) => (
-            <option key={m}>{m}</option>
+            <option key={m} value={m}>
+              {momentLabel(m)}
+            </option>
           ))}
         </Field>
       )}

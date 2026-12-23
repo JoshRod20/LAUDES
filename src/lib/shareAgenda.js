@@ -1,3 +1,4 @@
+import { momentLabel } from "../config/constants";
 import { PART_LABEL } from "../config/constants";
 import { agendaWhen } from "./dates";
 import {
@@ -36,7 +37,7 @@ export function agendaBlocks(a, getSong) {
         : momentsOfPart(part, a) || [...new Set(inPart.map((i) => i.label))];
     for (const m of labels) {
       const songs = inPart.filter((i) => i.label === m).map(line);
-      if (songs.length) out.push({ kind: "moment", label: m, songs });
+      if (songs.length) out.push({ kind: "moment", label: momentLabel(m), songs });
     }
   }
   return out;

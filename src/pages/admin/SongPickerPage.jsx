@@ -1,3 +1,4 @@
+import { momentLabel } from "../../config/constants";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Page from "../../components/layout/Page";
@@ -321,7 +322,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
                 <span className="grow">
                   <b>{i.song.title}</b>
                   <span className="mu block">
-                    {!fixed && i.moment + " · "}
+                    {!fixed && momentLabel(i.moment) + " · "}
                     {[
                       keyName(i.song, i.key || i.song.key),
                       capoText(i.song, i.capo),
@@ -414,7 +415,9 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
             Elige el momento
           </option>
           {options.map((m) => (
-            <option key={m}>{m}</option>
+            <option key={m} value={m}>
+                {momentLabel(m)}
+              </option>
           ))}
         </Field>
       )}
@@ -471,7 +474,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
                       <ListCard
                         onClick={() => toggle(s)}
                         title={s.title}
-                        subtitle={`Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}${s.author ? " · " + s.author : ""}`}
+                        subtitle={`Seleccionado${fixed ? "" : " · " + (momentLabel(p.moment) || "falta el momento")}${s.author ? " · " + s.author : ""}`}
                         badge={keyName(s, p.key)}
                         selected
                       />,
@@ -518,7 +521,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
                           already
                             ? "Ya está en la agenda"
                             : p
-                              ? `Seleccionado${fixed ? "" : " · " + (p.moment || "falta el momento")}${s.author ? " · " + s.author : ""}`
+                              ? `Seleccionado${fixed ? "" : " · " + (momentLabel(p.moment) || "falta el momento")}${s.author ? " · " + s.author : ""}`
                               : withAuthor(folderName(s), s)
                         }
                         badge={keyName(s, p ? p.key : s.key)}

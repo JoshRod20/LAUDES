@@ -1,3 +1,4 @@
+import { momentLabel } from "../../config/constants";
 import { useEffect, useRef, useState } from "react";
 import Button from "../ui/Button";
 import Empty from "../ui/Empty";
@@ -60,7 +61,7 @@ export default function MomentBoard({
     if (r.saved) {
       const ok = await ask({
         title: "Quitar canto",
-        message: `“${r.song.title}” se quitará de ${r.moment}.`,
+        message: `“${r.song.title}” se quitará de ${momentLabel(r.moment)}.`,
         confirmLabel: "Quitar",
         danger: true,
       });
@@ -119,7 +120,9 @@ export default function MomentBoard({
                 Elige el momento
               </option>
               {moments.map((m) => (
-                <option key={m}>{m}</option>
+                <option key={m} value={m}>
+                  {momentLabel(m)}
+                </option>
               ))}
             </Field>
             <div className="mb-actions">
@@ -167,7 +170,7 @@ export default function MomentBoard({
           return (
             <section key={m} className={`mb-card${list.length ? " has" : ""}`}>
               <header>
-                <h3>{m}</h3>
+                <h3>{momentLabel(m)}</h3>
                 <span className="mu">{countText(list.length)}</span>
               </header>
               {list.length > 0 && <ul>{list.map(renderRow)}</ul>}
@@ -175,7 +178,7 @@ export default function MomentBoard({
                 type="button"
                 className="mb-add"
                 onClick={() => setAdding(m)}
-                aria-label={`Agregar canto en ${m}`}
+                aria-label={`Agregar canto en ${momentLabel(m)}`}
               >
                 + Agregar canto
               </button>
@@ -279,10 +282,10 @@ function AddSheet({
         className="sheet mb-sheet"
         role="dialog"
         aria-modal="true"
-        aria-label={`Agregar canto en ${moment}`}
+        aria-label={`Agregar canto en ${momentLabel(moment)}`}
       >
         <div className="sheet-grab" aria-hidden="true" />
-        <h3>{moment}</h3>
+        <h3>{momentLabel(moment)}</h3>
         <div className="mb-filters">
           <input
             type="search"
@@ -334,9 +337,9 @@ function AddSheet({
                   title={s.title}
                   subtitle={
                     r?.saved
-                      ? `Ya está en ${r.moment}`
+                      ? `Ya está en ${momentLabel(r.moment)}`
                       : taken
-                        ? `Marcado en ${r.moment || "otro momento"}`
+                        ? `Marcado en ${momentLabel(r.moment) || "otro momento"}`
                         : [folderName(s), String(s.author || "").trim()]
                             .filter(Boolean)
                             .join(" · ")
