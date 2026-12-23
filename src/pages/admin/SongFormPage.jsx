@@ -27,6 +27,7 @@ import { NOTES, toSharp } from "../../lib/music";
 import { isHttpUrl } from "../../lib/text";
 import { mediaOf } from "../../lib/media";
 import { create, update } from "../../services/firestore";
+import SelectSheet from "../../components/ui/SelectSheet";
 
 const FRETS = Array.from({ length: 12 }, (_, i) => String(i + 1));
 
@@ -419,43 +420,44 @@ function SongForm({ song }) {
           </Field>
         )}
 
-        <Field
-          label="Categoría"
-          as="select"
-          value={v.categoryId}
-          onChange={(e) => {
-            set("categoryId", e.target.value);
-            set("subId", "");
-          }}
-        >
-          <option value="" disabled>
-            Elige la categoría
-          </option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
+        <div className="ss-pair">
+          <SelectSheet
+            label="Categoría"
+            value={v.categoryId}
+            onChange={(e) => {
+              set("categoryId", e.target.value);
+              set("subId", "");
+            }}
+          >
+            <option value="" disabled>
+              Elige la categoría
             </option>
-          ))}
-        </Field>
-
-        {needsSub &&
-          (subs.length > 0 ? (
-            <Field label="Subcarpeta" as="select" {...bind("subId")}>
-              <option value="" disabled={!legacy}>
-                {legacy ? "Sin subcarpeta" : "Elige la subcarpeta"}
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
               </option>
-              {subs.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
+            ))}
+          </SelectSheet>
+
+          {needsSub &&
+            (subs.length > 0 ? (
+              <SelectSheet label="Subcarpeta" {...bind("subId")}>
+                <option value="" disabled={!legacy}>
+                  {legacy ? "Sin subcarpeta" : "Elige la subcarpeta"}
                 </option>
-              ))}
-            </Field>
-          ) : (
-            <p className="mu hint">
-              Esta categoría aún no tiene subcarpetas. Crea una en la categoría
-              antes de agregar el canto.
-            </p>
-          ))}
+                {subs.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </SelectSheet>
+            ) : (
+              <p className="mu hint">
+                Esta categoría aún no tiene subcarpetas. Crea una en la categoría
+                antes de agregar el canto.
+              </p>
+            ))}
+        </div>
 
         <Field
           label="Audio de ensayo (mp3, Drive, YouTube o TikTok · opcional)"

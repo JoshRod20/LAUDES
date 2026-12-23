@@ -1,0 +1,194 @@
+/* "Varios momentos": tarjetas por momento y hoja para elegir cantos */
+.mb {
+  grid-column: 1 / -1;
+  margin-bottom: 12px;
+}
+.mb-summary {
+  margin: 4px 0 6px;
+  font-weight: 700;
+}
+.mb-progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 0 0 14px;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--ln);
+}
+.mb-progress::-webkit-progress-bar {
+  background: var(--ln);
+}
+.mb-progress::-webkit-progress-value {
+  background: var(--ch);
+}
+.mb-progress::-moz-progress-bar {
+  background: var(--ch);
+}
+
+.mb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (min-width: 700px) {
+  .mb-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .mb-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.mb-card {
+  padding: 12px;
+  border: 1px dashed var(--ln);
+  border-radius: 16px;
+  background: var(--sf);
+}
+.mb-card.has {
+  border-style: solid;
+  border-top: 4px solid var(--ch);
+}
+.mb-card.warn {
+  border: 2px solid #c98a12;
+}
+.mb-card > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px 8px;
+}
+.mb-card h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+.mb-card ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.mb-song {
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.mb-song.open {
+  border-color: var(--ch);
+}
+.mb-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+}
+.mb-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 9px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mb-name > * {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.mb-new {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ch) 16%, transparent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.mb-arrow {
+  color: var(--mu);
+  pointer-events: none;
+  transition: rotate 0.2s ease;
+}
+.mb-song.open .mb-arrow {
+  rotate: 180deg;
+}
+.mb-panel {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--ln);
+}
+.mb-panel .tonecapo.solo {
+  margin: 0;
+}
+.mb-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mb-actions > button,
+.mb-add {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  background: var(--sf);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mb-actions > button.dg {
+  color: #d0443a;
+}
+.mb-add {
+  border-color: color-mix(in srgb, var(--ch) 45%, var(--ln));
+  background: color-mix(in srgb, var(--ch) 8%, var(--sf));
+  color: var(--ch);
+}
+
+/* Hoja: alto fijo para que no brinque al buscar; se acomoda sobre el teclado */
+.sheet-back.mb-back {
+  top: var(--vv-top, 0px);
+  bottom: auto;
+  height: var(--vv-h, 100dvh);
+}
+.sheet.mb-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, 100%);
+  height: 92%;
+}
+.mb-filters > input {
+  margin: 0 0 8px;
+  background: var(--bg);
+}
+.mb-filters .ss-trigger {
+  margin: 0 0 8px;
+  background: var(--bg);
+}
+.mb-found {
+  margin: 0 6px 6px;
+}
+.mb-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mb-sheet > .btn {
+  width: 100%;
+  margin: 10px 0 0;
+}
+.mb-filters > input + .ss-field:last-child {
+  grid-column: 1 / -1;
+}

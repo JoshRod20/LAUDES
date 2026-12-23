@@ -6,6 +6,7 @@ import Button from "../../components/ui/Button";
 import Empty from "../../components/ui/Empty";
 import Field from "../../components/ui/Field";
 import ListCard from "../../components/ui/ListCard";
+import MomentBoard from "../../components/agenda/MomentBoard";
 import ToneCapo from "../../components/agenda/ToneCapo";
 import SongPreviewSheet from "../../components/music/SongPreviewSheet";
 import "../../styles/actions.css";
@@ -21,6 +22,7 @@ import {
 import { capoOf, capoText, keyName, toSharp } from "../../lib/music";
 import { byTitle, filterSongs } from "../../lib/text";
 import { update } from "../../services/firestore";
+import SelectSheet from "../../components/ui/SelectSheet";
 
 /** Carpeta · autor: el autor ayuda a distinguir cantos con el mismo nombre. */
 const withAuthor = (folder, s) =>
@@ -153,7 +155,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
     moment: "", // hasta que se elija, los cantos marcados quedan "sin momento" (no pasan solos a Entrada)
     q: "",
   });
-  const [previewId, setPreviewId] = useState(null); // canto en vista previa
+  const [peek, setPeek] = useState(null); // vista previa: { id, tone?, capo?, moment? }
   const [showList, setShowList] = useState(null); // null = solo al buscar o filtrar
   const isMine = (i) => (mix ? i.part === part : !i.part);
   const set = (k, val) => {
@@ -199,7 +201,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
         (s) =>
           (!f.cat || s.categoryId === f.cat) && (!f.sub || s.subId === f.sub),
       ),
-      board ? "" : f.q, // el tablero solo filtra por carpeta
+      f.q,
     ),
   );
   const list = all.slice(0, limit);
@@ -254,7 +256,6 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
       },
     ]);
   };
-  const free = byTitle(all).filter((s) => !saved.has(s.id) && !chosen(s.id));
   const adjust = (id, patch) =>
     setPicked((prev) =>
       prev.map((i) => (i.songId === id && isMine(i) ? { ...i, ...patch } : i)),
@@ -263,6 +264,10 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
     update(COL.agendas, agenda.id, {
       items: agenda.items.filter((_, n) => n !== ix),
     }).catch(() => toast("No se pudo quitar"));
+  const updateAt = (ix, patch) =>
+    update(COL.agendas, agenda.id, {
+      items: agenda.items.map((it, n) => (n === ix ? { ...it, ...patch } : it)),
+    }).catch(() => toast("No se pudo cambiar"));
 
   /** La tarjeta de un canto con su botón de vista previa. */
   const withPreview = (s, card) => (
@@ -271,7 +276,7 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
       <button
         type="button"
         className="ib peek"
-        onClick={() => setPreviewId(s.id)}
+        onClick={() => setPeek({ id: s.id })}
         aria-label={`Vista previa de “${s.title}”`}
         title="Vista previa"
       >
@@ -292,7 +297,19 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
       </button>
     </div>
   );
-  const preview = previewId && getSong(previewId);
+  const preview = peek && getSong(peek.id);
+  // Desde la hoja de un momento, "Seleccionar" agrega el canto a ese momento
+  const pickedPeek = preview ? chosen(preview.id) : null;
+  const togglePeek =
+    !preview || saved.has(preview.id)
+      ? undefined
+      : pickedPeek
+        ? peek.moment && pickedPeek.moment !== peek.moment
+          ? undefined
+          : () => toggle(preview)
+        : board
+          ? peek.moment && (() => addTo(peek.moment, preview.id))
+          : () => toggle(preview);
 
   return (
     <>
@@ -356,28 +373,33 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
           </button>
         </div>
       )}
-      <Field label="1. Carpeta" as="select" value={f.cat} onChange={on("cat")}>
-        <option value="">Todas las carpetas</option>
-        {categories.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </Field>
-      {cat?.subs?.length > 0 && (
-        <Field
-          label="2. Subcarpeta"
-          as="select"
-          value={f.sub}
-          onChange={on("sub")}
-        >
-          <option value="">Todas las subcarpetas</option>
-          {cat.subs.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
-            </option>
-          ))}
-        </Field>
+      {!board && (
+        <>
+          <div className="ss-pair">
+            <SelectSheet label="1. Carpeta" value={f.cat} onChange={on("cat")}>
+              <option value="">Todas las carpetas</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </SelectSheet>
+            {cat?.subs?.length > 0 && (
+              <SelectSheet
+                label="2. Subcarpeta"
+                value={f.sub}
+                onChange={on("sub")}
+              >
+                <option value="">Todas las subcarpetas</option>
+                {cat.subs.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </SelectSheet>
+            )}
+          </div>
+        </>
       )}
       {!fixed && !board && (
         <Field
@@ -397,74 +419,25 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
         </Field>
       )}
       {board ? (
-        <>
-          <p className="mu hint">
-            Elige los cantos de cada momento y al final toca “Listo”. La carpeta
-            filtra las listas.
-          </p>
-          <div className="songgrid">
-            {options.map((m) => (
-              <div key={m} className="momentbox">
-                <b>{m}</b>
-                {added
-                  .filter((i) => i.moment === m)
-                  .map((i) => (
-                    <span key={i.ix} className="mu block">
-                      ✓ {i.song.title}
-                    </span>
-                  ))}
-                {mine
-                  .filter((i) => i.moment === m)
-                  .map((i) => {
-                    const s = getSong(i.songId);
-                    return s ? (
-                      <div key={i.songId}>
-                        <div className="chosen">
-                          <button
-                            type="button"
-                            className="name"
-                            onClick={() => setPreviewId(s.id)}
-                          >
-                            {s.title}
-                          </button>
-                          <button
-                            type="button"
-                            className="x"
-                            aria-label={`Quitar “${s.title}”`}
-                            onClick={() => toggle(s)}
-                          >
-                            ✕
-                          </button>
-                        </div>
-                        <ToneCapo
-                          song={s}
-                          tone={i.key}
-                          capo={i.capo}
-                          onTone={(key) => adjust(i.songId, { key })}
-                          onCapo={(capo) => adjust(i.songId, { capo })}
-                        />
-                      </div>
-                    ) : null;
-                  })}
-                <select
-                  value=""
-                  aria-label={`Agregar canto en ${m}`}
-                  onChange={(e) => addTo(m, e.target.value)}
-                >
-                  <option value="" disabled>
-                    + Agregar canto
-                  </option>
-                  {free.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.title}
-                      {s.author ? ` · ${s.author}` : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ))}
-          </div>
-        </>
+        <MomentBoard
+          moments={options}
+          added={added}
+          mine={mine}
+          songs={songs}
+          getSong={getSong}
+          categories={categories}
+          folderName={folderName}
+          cat={f.cat}
+          sub={f.sub}
+          onFilter={set}
+          onAdd={addTo}
+          onRemovePending={toggle}
+          onAdjust={adjust}
+          onUpdateSaved={updateAt}
+          onRemoveSaved={removeAt}
+          onPreview={setPeek}
+          previewOpen={!!preview}
+        />
       ) : (
         <>
           <p className="mu hint">
@@ -578,11 +551,11 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
       {preview && (
         <SongPreviewSheet
           song={preview}
-          tone={chosen(preview.id)?.key}
-          capo={chosen(preview.id)?.capo}
-          selected={!!chosen(preview.id)}
-          onToggle={saved.has(preview.id) ? undefined : () => toggle(preview)}
-          onClose={() => setPreviewId(null)}
+          tone={peek.tone || pickedPeek?.key}
+          capo={peek.capo ?? pickedPeek?.capo}
+          selected={!!pickedPeek}
+          onToggle={togglePeek || undefined}
+          onClose={() => setPeek(null)}
         />
       )}
     </>

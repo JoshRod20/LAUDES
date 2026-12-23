@@ -225,10 +225,23 @@
 :root[data-navlabels="off"] nav#nav .ic {
   line-height: 0;
 }
-/* Celular: la pestaña activa crece sin subir, para quedar centrada */
+/* Celular: barra más delgada, para que el icono activo siga saliendo del indicador.
+   Cada botón conserva 44px de alto para tocarlo con comodidad. */
 @media (max-width: 767px) {
-  :root[data-navlabels="off"] nav#nav a.on .ic {
-    transform: scale(1.18);
+  :root[data-navlabels="off"] nav#nav {
+    border-radius: 20px;
+  }
+  :root[data-navlabels="off"] nav#nav div {
+    padding-block: 4px;
+  }
+  :root[data-navlabels="off"] nav#nav .nav-pill {
+    top: 4px;
+    bottom: 4px;
+    border-radius: 14px;
+  }
+  :root[data-navlabels="off"] nav#nav a {
+    padding-block: 10px;
+    border-radius: 14px;
   }
 }
 /* Computadora: icono centrado en el menú lateral */
@@ -277,7 +290,7 @@ nav#nav a.on .ic .cut {
     animation: ic-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   :root[data-navlabels="off"] nav#nav a.on .ic {
-    transform: translateY(-6px);
+    transform: translateY(-13px); /* asoma apenas por encima de la barra */
   }
   /* caja del mismo alto que antes: el icono crece centrado sin mover el texto */
   nav#nav a.on .ic {

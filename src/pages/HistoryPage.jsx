@@ -47,7 +47,12 @@ export default function HistoryPage() {
     }
   };
   const list = agendas
-    .filter((a) => isPast(a) && (tipo === "all" || groupOf(a) === tipo))
+    .filter(
+      (a) =>
+        isPast(a) &&
+        (tipo === "all" ||
+          (tipo === "mix" ? a.type === "mix" : groupOf(a) === tipo)),
+    )
     .sort((x, y) => new Date(y.dateTime) - new Date(x.dateTime));
   return (
     <Page

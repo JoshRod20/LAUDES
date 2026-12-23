@@ -15,6 +15,7 @@ import { itemPart, momentOf, momentsOfPart, partsOf } from "../../lib/agenda";
 import { capoOf, keyName, toSharp } from "../../lib/music";
 import { byTitle, filterSongs } from "../../lib/text";
 import { update } from "../../services/firestore";
+import SelectSheet from "../../components/ui/SelectSheet";
 
 /** Carpeta · autor: el autor ayuda a distinguir cantos con el mismo nombre. */
 const withAuthor = (folder, s) =>
@@ -175,29 +176,30 @@ function ItemForm({ agenda, index, item }) {
       )}
 
       <h2>Cambiar por otro canto</h2>
-      <Field label="1. Carpeta" as="select" value={f.cat} onChange={on("cat")}>
-        <option value="">Todas las carpetas</option>
-        {categories.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </Field>
-      {cat?.subs?.length > 0 && (
-        <Field
-          label="2. Subcarpeta"
-          as="select"
-          value={f.sub}
-          onChange={on("sub")}
-        >
-          <option value="">Todas las subcarpetas</option>
-          {cat.subs.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
+      <div className="ss-pair">
+        <SelectSheet label="1. Carpeta" value={f.cat} onChange={on("cat")}>
+          <option value="">Todas las carpetas</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
             </option>
           ))}
-        </Field>
-      )}
+        </SelectSheet>
+        {cat?.subs?.length > 0 && (
+          <SelectSheet
+            label="2. Subcarpeta"
+            value={f.sub}
+            onChange={on("sub")}
+          >
+            <option value="">Todas las subcarpetas</option>
+            {cat.subs.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </SelectSheet>
+        )}
+      </div>
       <Field
         label="3. Canto (busca por nombre o letra)"
         placeholder="Buscar canto"

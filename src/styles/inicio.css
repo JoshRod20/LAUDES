@@ -1,0 +1,198 @@
+/* ==========================================================================
+   Inicio: bandeja de filtros sin barra de deslizamiento y botón "Nueva agenda" en 3D.
+   ========================================================================== */
+
+/* ---------- Bandeja de los filtros: de sus bordes "salen" los filtros ---------- */
+.home .home-bar .filtros {
+  --borde: 18px;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid var(--ln);
+  background: var(--sf);
+  box-shadow:
+    0 8px 20px color-mix(in srgb, var(--acc) 16%, transparent),
+    0 2px 5px rgba(0, 0, 0, 0.08);
+}
+/* Sombra en los dos bordes: los filtros pasan por debajo al deslizarlos */
+.home .home-bar .filtros::before,
+.home .home-bar .filtros::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--borde);
+  z-index: 1;
+  pointer-events: none;
+}
+.home .home-bar .filtros::before {
+  left: 0;
+  border-radius: 28px 0 0 28px;
+  background: linear-gradient(90deg, var(--sf) 20%, transparent);
+  box-shadow: inset 9px 0 9px -8px
+    color-mix(in srgb, var(--acc) 55%, transparent);
+}
+.home .home-bar .filtros::after {
+  right: 0;
+  border-radius: 0 28px 28px 0;
+  background: linear-gradient(270deg, var(--sf) 20%, transparent);
+  box-shadow: inset -9px 0 9px -8px
+    color-mix(in srgb, var(--acc) 55%, transparent);
+}
+
+/* ---------- Filtros: se deslizan con el dedo, sin indicador visible ---------- */
+.home .home-bar .filtros .chips {
+  scrollbar-width: none; /* Firefox y Chrome actuales */
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  margin: 0;
+  padding: 8px var(--borde);
+}
+.home .home-bar .filtros .chips::-webkit-scrollbar {
+  display: none; /* Safari y Android antiguos */
+}
+
+/* Entrada: los filtros salen uno tras otro desde el botón */
+.home .filtros .chip {
+  animation: chip-sale 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes chip-sale {
+  from {
+    opacity: 0;
+    transform: translateX(90px) scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .filtros .chip {
+    animation: none;
+  }
+}
+
+/* ---------- Botón "Nueva agenda": píldora en 3D ---------- */
+.home .home-bar .btn.new {
+  --lado: color-mix(in srgb, var(--acc) 60%, #000);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--on-acc, #fff) 28%, transparent);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--acc) 78%, #fff),
+    var(--acc) 60%
+  );
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 0 var(--lado),
+    0 2px 0 var(--lado),
+    0 3px 0 var(--lado),
+    0 4px 0 var(--lado),
+    0 5px 0 var(--lado),
+    0 10px 20px color-mix(in srgb, var(--acc) 50%, transparent),
+    0 0 18px color-mix(in srgb, var(--acc) 35%, transparent);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Ícono de agenda con el signo más (toma el color del texto del botón) */
+.home .home-bar .btn.new::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7'/%3E%3Cpath d='M8 3v4M16 3v4M3 11h18M18 15v6M15 18h6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7'/%3E%3Cpath d='M8 3v4M16 3v4M3 11h18M18 15v6M15 18h6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Al pulsar, el botón "se hunde" */
+.home .home-bar a.btn.new:active {
+  translate: 0 4px;
+  scale: 0.98;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 0 var(--lado),
+    0 4px 10px color-mix(in srgb, var(--acc) 40%, transparent);
+}
+
+/* ---------- Celular: los filtros salen de debajo del botón ---------- */
+@media (max-width: 767px) {
+  .home .home-bar {
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 4px;
+  }
+  .home .home-bar .filtros {
+    order: 1;
+    flex: 1;
+    min-width: 0;
+  }
+  /* Solo para coordinadores (quienes ven el botón) */
+  .home .home-bar .btn.new ~ .filtros {
+    margin-right: -28px; /* la bandeja se mete debajo del botón */
+    border-radius: 28px 0 0 28px;
+    border-right: 0;
+  }
+  .home .home-bar .btn.new ~ .filtros .chips {
+    padding-right: 42px; /* el último filtro no queda escondido bajo el botón */
+  }
+  /* Sombra que proyecta el botón sobre los filtros */
+  .home .home-bar .btn.new ~ .filtros::after {
+    width: 48px;
+    border-radius: 0;
+    box-shadow: none;
+    background: radial-gradient(
+      circle 46px at calc(100% + 2px) 50%,
+      color-mix(in srgb, var(--acc) 55%, transparent) 55%,
+      transparent
+    );
+  }
+  .home .home-bar .btn.new {
+    order: 2;
+    position: relative;
+    z-index: 2;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    margin: 0 2px 3px 0;
+    border-radius: 50%;
+    border: 3px solid var(--sf); /* aro por donde "salen" los filtros */
+    font-size: 0; /* oculta el texto a la vista; los lectores de pantalla lo leen */
+  }
+  .home .home-bar .btn.new::before {
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    background: var(--on-acc, #fff);
+  }
+}
+
+/* Desde 600 px los filtros no se deslizan (pasan a otra línea): sin sombra lateral */
+@media (min-width: 600px) {
+  .home .home-bar .filtros::before,
+  .home .home-bar .filtros::after {
+    display: none;
+  }
+}
+
+/* ---------- Tablet y computadora: junto a los filtros, a la derecha ---------- */
+@media (min-width: 768px) {
+  .home .home-bar .btn.new {
+    flex: none;
+    margin: 0 0 5px;
+  }
+  .home .home-bar .filtros {
+    order: 1;
+  }
+}
+
+@media print {
+  .home .home-bar .btn.new {
+    display: none;
+  }
+}

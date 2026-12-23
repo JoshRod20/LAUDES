@@ -14,6 +14,7 @@ import { isOther, OTHER_COLOR } from "../../lib/category";
 import { cardOf, COVER_DEFAULT, fileToCover } from "../../lib/coverImage";
 import { newId } from "../../lib/id";
 import { create, update } from "../../services/firestore";
+import SelectSheet from "../../components/ui/SelectSheet";
 
 /**
  * Formulario de carpetas. El modo se deduce de la URL:
@@ -230,9 +231,8 @@ function FolderForm({ mode, cat, sub }) {
         )}
         {!isSub && !other && (
           <>
-            <Field
+            <SelectSheet
               label="Color (tiempo litúrgico)"
-              as="select"
               {...bind("season")}
             >
               {legacy && <option value="">Color actual</option>}
@@ -241,7 +241,7 @@ function FolderForm({ mode, cat, sub }) {
                   {l.label} · {l.name}
                 </option>
               ))}
-            </Field>
+            </SelectSheet>
             <p className="mu hint">
               <span
                 className="dot"

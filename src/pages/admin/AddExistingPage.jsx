@@ -10,6 +10,7 @@ import { useToast } from "../../context/ToastContext";
 import { isOther } from "../../lib/category";
 import { byTitle, filterSongs } from "../../lib/text";
 import { addSongs, addSubfolders } from "../../services/library";
+import SelectSheet from "../../components/ui/SelectSheet";
 
 /**
  * Registrar en una carpeta algo que ya existe en otra: un canto (o varios) o una subcarpeta completa.
@@ -131,35 +132,35 @@ export default function AddExistingPage() {
       back
     >
       <h2>Destino</h2>
-      <Field
-        label="Tiempo litúrgico"
-        as="select"
-        value={dest.cat}
-        onChange={(e) => setCat(e.target.value)}
-      >
-        {categories.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </Field>
-      {!direct && tab === "song" && (
-        <Field
-          label="Subcarpeta"
-          as="select"
-          value={dest.sub}
-          onChange={(e) => setDest((p) => ({ ...p, sub: e.target.value }))}
+      <div className="ss-pair">
+        <SelectSheet
+          label="Tiempo litúrgico"
+          value={dest.cat}
+          onChange={(e) => setCat(e.target.value)}
         >
-          <option value="">
-            {destSubs.length ? "Elige la subcarpeta" : "Sin subcarpetas aún"}
-          </option>
-          {destSubs.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name}
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
             </option>
           ))}
-        </Field>
-      )}
+        </SelectSheet>
+        {!direct && tab === "song" && (
+          <SelectSheet
+            label="Subcarpeta"
+            value={dest.sub}
+            onChange={(e) => setDest((p) => ({ ...p, sub: e.target.value }))}
+          >
+            <option value="">
+              {destSubs.length ? "Elige la subcarpeta" : "Sin subcarpetas aún"}
+            </option>
+            {destSubs.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </SelectSheet>
+        )}
+      </div>
       {tab === "folder" && !direct && (
         <p className="mu hint">
           La subcarpeta se creará en “{destCat?.name}” con su mismo nombre.
@@ -187,34 +188,34 @@ export default function AddExistingPage() {
 
       {tab === "song" && (
         <>
-          <Field
-            label="Buscar en la carpeta"
-            as="select"
-            value={f.cat}
-            onChange={on("cat")}
-          >
-            <option value="">Todas las carpetas</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </Field>
-          {fcat?.subs?.length > 0 && (
-            <Field
-              label="Subcarpeta"
-              as="select"
-              value={f.sub}
-              onChange={on("sub")}
+          <div className="ss-pair">
+            <SelectSheet
+              label="Buscar en la carpeta"
+              value={f.cat}
+              onChange={on("cat")}
             >
-              <option value="">Todas las subcarpetas</option>
-              {fcat.subs.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
+              <option value="">Todas las carpetas</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
                 </option>
               ))}
-            </Field>
-          )}
+            </SelectSheet>
+            {fcat?.subs?.length > 0 && (
+              <SelectSheet
+                label="Subcarpeta"
+                value={f.sub}
+                onChange={on("sub")}
+              >
+                <option value="">Todas las subcarpetas</option>
+                {fcat.subs.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </SelectSheet>
+            )}
+          </div>
           <Field
             label="Canto (busca por nombre o letra)"
             placeholder="Buscar canto"
@@ -246,9 +247,8 @@ export default function AddExistingPage() {
 
       {tab === "folder" && (
         <>
-          <Field
+          <SelectSheet
             label="Filtrar por tiempo litúrgico"
-            as="select"
             value={folderCat}
             onChange={(e) => setFolderCat(e.target.value)}
           >
@@ -260,7 +260,7 @@ export default function AddExistingPage() {
                   {c.name}
                 </option>
               ))}
-          </Field>
+          </SelectSheet>
           <section className="picklist">
             {shownOptions.map((o) => (
               <ListCard

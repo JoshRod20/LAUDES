@@ -14,6 +14,11 @@ import { groupOf } from "../lib/agenda";
 import { isFuture, isPast } from "../lib/dates";
 import { sortEvents } from "../lib/events";
 
+// Filtros de Inicio: las secciones de siempre más "Mixtas".
+const FILTERS = [...GROUPS, "mix"];
+// "Agendas" (mis) sigue incluyendo las mixtas; el filtro "Mixtas" muestra solo esas.
+const inFilter = (a, g) => (g === "mix" ? a.type === "mix" : groupOf(a) === g);
+
 export default function HomePage() {
   const { agendas, agendasLoading, events, pending, markSeen } = useData();
   const { isAdmin, known } = useAuth();
@@ -43,13 +48,15 @@ export default function HomePage() {
     });
 
   // Los filtros siempre se muestran. Los títulos de Adoración y Animación solo si hay una próxima.
-  const shown = GROUPS.filter((g) =>
+  const shown =
     f === "all"
-      ? g === "mis" || agendas.some((a) => groupOf(a) === g && isFuture(a))
-      : g === f,
-  );
+      ? GROUPS.filter(
+          (g) =>
+            g === "mis" || agendas.some((a) => inFilter(a, g) && isFuture(a)),
+        )
+      : [f];
   const pastCount = agendas.filter(
-    (a) => isPast(a) && (f === "all" || groupOf(a) === f),
+    (a) => isPast(a) && (f === "all" || inFilter(a, f)),
   ).length;
 
   // Próximas actividades del calendario (solo se ven en pantallas anchas, en el panel lateral)
@@ -85,29 +92,32 @@ export default function HomePage() {
                 className="new"
                 to={`/admin/agenda/nueva?tipo=${f === "all" ? "mis" : f}`}
               >
-                + Nueva agenda
+                Nueva agenda
               </Button>
             )}
-            <div className="chips">
-              {GROUPS.map((k) => (
-                <button
-                  key={k}
-                  className={`chip ${f === k ? "on" : ""}`}
-                  aria-pressed={f === k}
-                  style={{
-                    "--c": AGENDA_TYPES[k].color,
-                    ...(k === "mis" && { "--on": "var(--on-acc)" }),
-                  }}
-                  onClick={() => setF(f === k ? "all" : k)}
-                >
-                  {AGENDA_TYPES[k].label}
-                </button>
-              ))}
+            <div className="filtros">
+              <div className="chips">
+                {FILTERS.map((k, i) => (
+                  <button
+                    key={k}
+                    className={`chip ${f === k ? "on" : ""}`}
+                    aria-pressed={f === k}
+                    style={{
+                      "--c": AGENDA_TYPES[k].color,
+                      "--i": i, // turno en la animación de entrada
+                      ...(k === "mis" && { "--on": "var(--on-acc)" }),
+                    }}
+                    onClick={() => setF(f === k ? "all" : k)}
+                  >
+                    {AGENDA_TYPES[k].label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           {shown.map((g) => {
             const list = agendas
-              .filter((a) => groupOf(a) === g && isFuture(a))
+              .filter((a) => inFilter(a, g) && isFuture(a))
               .sort((x, y) => new Date(x.dateTime) - new Date(y.dateTime));
             return (
               <section key={g}>
