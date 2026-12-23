@@ -148,3 +148,100 @@ a.card.cat:active, button.card.cat:not(:disabled):active {
     1px 1px 0 var(--lado), 2px 2px 0 var(--lado),
     3px 4px 10px color-mix(in srgb, var(--c) 50%, transparent);
 }
+/* ==========================================================================
+   Inicio: filtros sin barra de deslizamiento y botón "Nueva agenda" en 3D.
+   ========================================================================== */
+
+/* ---------- Filtros: se deslizan con el dedo, sin indicador visible ---------- */
+.home-bar .chips {
+  scrollbar-width: none; /* Firefox y Chrome actuales */
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  padding: 4px 2px 16px; /* espacio para que no se corte la sombra del filtro activo */
+  margin: 0;
+}
+.home-bar .chips::-webkit-scrollbar {
+  display: none; /* Safari y Android antiguos */
+}
+
+/* ---------- Botón "Nueva agenda": píldora en 3D ---------- */
+.home .home-bar .btn.new {
+  --lado: color-mix(in srgb, var(--acc) 60%, #000);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--on-acc, #fff) 28%, transparent);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--acc) 78%, #fff),
+    var(--acc) 60%
+  );
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 0 var(--lado),
+    0 2px 0 var(--lado),
+    0 3px 0 var(--lado),
+    0 4px 0 var(--lado),
+    0 5px 0 var(--lado),
+    0 10px 20px color-mix(in srgb, var(--acc) 50%, transparent),
+    0 0 18px color-mix(in srgb, var(--acc) 35%, transparent);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Al pulsar, el botón "se hunde" */
+.home .home-bar a.btn.new:active {
+  translate: 0 4px;
+  scale: 0.98;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 0 var(--lado),
+    0 4px 10px color-mix(in srgb, var(--acc) 40%, transparent);
+}
+
+/* ---------- Celular: botón redondo "+" al final de la fila de filtros ---------- */
+@media (max-width: 767px) {
+  .home .home-bar {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .home .home-bar .chips {
+    order: 1;
+    flex: 1;
+    min-width: 0;
+  }
+  .home .home-bar .btn.new {
+    order: 2;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 0 4px 12px 0; /* alineado con los filtros */
+    border-radius: 50%;
+    font-size: 0; /* oculta el texto a la vista; los lectores de pantalla lo leen */
+  }
+  .home .home-bar .btn.new::before {
+    content: "+";
+    font-size: 1.7rem;
+    font-weight: 600;
+    line-height: 1;
+    translate: 0 -1px;
+  }
+}
+
+/* ---------- Tablet y computadora: junto a los filtros, a la derecha ---------- */
+@media (min-width: 768px) {
+  .home .home-bar .btn.new {
+    flex: none;
+    margin: 0 0 8px;
+  }
+}
+
+@media print {
+  .home .home-bar .btn.new {
+    display: none;
+  }
+}
