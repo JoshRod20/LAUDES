@@ -289,11 +289,13 @@ a.btn {
   gap: 8px;
   margin: 18px 0 8px;
 }
-/* Barra en filas de 3 cuando hay muchas acciones */
-.actbar.grid3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+/* Filas de 3 solo en celular; en pantallas grandes la barra va en una sola fila */
+@media (max-width: 767px) {
+  .actbar.grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 .act {
   flex: 1;

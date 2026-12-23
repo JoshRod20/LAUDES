@@ -15,6 +15,7 @@ import { useToast, useConfirm } from "../context/ToastContext";
 import {
   itemPart,
   momentsOf,
+  momentsOfPart,
   partsOf,
   playlistOf,
   reorderGroup,
@@ -93,8 +94,10 @@ export default function AgendaPage() {
     });
   /** Una parte: la misa se agrupa por momento (cada momento se mueve completo con su título); adoración y animación van en lista. */
   const byMoment = (list, part) => {
-    if (part !== "mis") return group(list, part);
-    const sections = moments
+    const options = momentsOfPart(part, a);
+    if (!options) return group(list, part);
+    // La adoración con estructura tiene un orden fijo; en la misa se puede acomodar
+    const sections = (part === "mis" ? moments : options)
       .map((m) => ({ id: m, title: m, l: list.filter((i) => i.moment === m) }))
       .filter((x) => x.l.length)
       .map((x) => ({
@@ -106,7 +109,7 @@ export default function AgendaPage() {
       <SortableMoments
         key={`${part}-momentos`}
         sections={sections}
-        canEdit={isAdmin}
+        canEdit={isAdmin && part === "mis"}
         onReorder={saveMoments}
       />
     );

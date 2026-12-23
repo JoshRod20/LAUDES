@@ -1,6 +1,12 @@
 import { PART_LABEL } from "../config/constants";
 import { agendaWhen } from "./dates";
-import { momentOf, momentsOf, partsOf, playlistOf } from "./agenda";
+import {
+  momentOf,
+  momentsOf,
+  momentsOfPart,
+  partsOf,
+  playlistOf,
+} from "./agenda";
 import { capoOf, keyName } from "./music";
 
 /** "Título _ Autor - CP1/C" (el tono va en cifrado inglés, como en el bloc de notas). */
@@ -16,7 +22,7 @@ const line = (i) => {
 export function agendaBlocks(a, getSong) {
   const list = playlistOf(a, getSong).map((i) => ({
     ...i,
-    label: momentOf(i.part, i.moment, a.format),
+    label: momentOf(i.part, i.moment, a),
   }));
   const mix = a.type === "mix";
   const out = [];
@@ -25,7 +31,9 @@ export function agendaBlocks(a, getSong) {
     if (!inPart.length) continue;
     if (mix) out.push({ kind: "part", label: PART_LABEL[part] });
     const labels =
-      part === "mis" ? momentsOf(a) : [...new Set(inPart.map((i) => i.label))];
+      part === "mis"
+        ? momentsOf(a)
+        : momentsOfPart(part, a) || [...new Set(inPart.map((i) => i.label))];
     for (const m of labels) {
       const songs = inPart.filter((i) => i.label === m).map(line);
       if (songs.length) out.push({ kind: "moment", label: m, songs });

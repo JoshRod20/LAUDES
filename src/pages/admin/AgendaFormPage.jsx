@@ -51,6 +51,8 @@ function AgendaForm({ agenda }) {
   const [mixFormat, setMixFormat] = useState(
     MASS_FORMATS[agenda?.format] ? agenda.format : "normal",
   );
+  // Exposición del Santísimo: normal (sin estructura) o con sus momentos
+  const [adEst, setAdEst] = useState(!!agenda?.adEst);
   const [date0, time0] = (agenda?.dateTime || "").split("T");
   const { values: v, bind } = useForm({
     title: agenda?.title || "",
@@ -78,6 +80,13 @@ function AgendaForm({ agenda }) {
     setOrder((o) => o.map((x, n) => (n === i ? val : x)));
   const takenByOthers = (i) => order.filter((x, n) => n !== i && x);
 
+  const hasAdoration =
+    type === "ad" ||
+    (type === "mis" && choice.format === "santisimo") ||
+    (type === "mix" &&
+      (order.includes("ad") ||
+        (order.includes("mis") && mixFormat === "santisimo")));
+
   const submit = async (e) => {
     e.preventDefault();
     const parts = order.filter(Boolean);
@@ -97,6 +106,7 @@ function AgendaForm({ agenda }) {
       title: v.title.trim(),
       type,
       format,
+      adEst: hasAdoration && adEst,
       parts: type === "mix" ? parts : [],
       dateTime: `${v.date}T${v.time}`,
       place: (v.place || "").trim(),
@@ -111,7 +121,7 @@ function AgendaForm({ agenda }) {
             archivedAt: null,
             restoredAt: null,
           }),
-          items: migrateItems(agenda, type, parts, format),
+          items: migrateItems(agenda, type, parts, format, data.adEst),
         });
         toast("Agenda actualizada");
         nav(`/agenda/${agenda.id}`, { replace: true });
@@ -197,6 +207,18 @@ function AgendaForm({ agenda }) {
                 {k === "normal" ? "Normal" : x.label}
               </option>
             ))}
+          </Field>
+        )}
+
+        {hasAdoration && (
+          <Field
+            label="Exposición del Santísimo"
+            as="select"
+            value={adEst ? "est" : "libre"}
+            onChange={(e) => setAdEst(e.target.value === "est")}
+          >
+            <option value="libre">Normal (sin estructura)</option>
+            <option value="est">Con estructura</option>
           </Field>
         )}
 

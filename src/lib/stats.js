@@ -136,7 +136,7 @@ export function computeStats({ songs, categories, agendas, events, notices }) {
       if (!catById.size && !songs.length) return;
       items++;
       useCount.set(it.songId, (useCount.get(it.songId) || 0) + 1);
-      const m = momentOf(itemPart(a, it), it.moment, a.format);
+      const m = momentOf(itemPart(a, it), it.moment, a);
       if (!momentSongs.has(m)) momentSongs.set(m, new Map());
       const ms = momentSongs.get(m);
       ms.set(it.songId, (ms.get(it.songId) || 0) + 1);
