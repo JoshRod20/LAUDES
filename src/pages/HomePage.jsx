@@ -93,6 +93,11 @@ export default function HomePage() {
                 <button
                   key={k}
                   className={`chip ${f === k ? "on" : ""}`}
+                  aria-pressed={f === k}
+                  style={{
+                    "--c": AGENDA_TYPES[k].color,
+                    ...(k === "mis" && { "--on": "var(--on-acc)" }),
+                  }}
                   onClick={() => setF(f === k ? "all" : k)}
                 >
                   {AGENDA_TYPES[k].label}

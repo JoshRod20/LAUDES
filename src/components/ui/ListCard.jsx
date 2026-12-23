@@ -88,12 +88,16 @@ export default function ListCard({
     "card",
     "row",
     cover && "cover",
+    dot && "cat",
     (selected || done) && "sel",
     done && "done",
   ]
     .filter(Boolean)
     .join(" ");
-  const style = border ? { borderLeft: `6px solid ${border}` } : undefined;
+  const style = {
+    ...(border && { borderLeft: `6px solid ${border}` }),
+    ...(dot && { "--c": dot }),
+  };
   return to ? (
     <Link className={cls} to={to} style={style}>
       {body}

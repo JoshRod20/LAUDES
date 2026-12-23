@@ -19,6 +19,7 @@ import "./styles/palettes.css";
 import "./styles/stats.css";
 import "./styles/songview.css";
 import "./styles/cover.css"; // portadas de categoría
+import "./styles/efectos.css"; // pulsación, filtros y tarjetas
 import "./styles/notify.css"; // SIEMPRE al final, después de palettes.css
 import App from "./App";
 import { applyStoredTheme, applyStoredPalette } from "./hooks/useTheme";

@@ -1,4 +1,4 @@
-import ListCard from "../ui/ListCard";
+import { Link } from "react-router-dom";
 import { AGENDA_TYPES, MASS_FORMATS } from "../../config/constants";
 import { agendaWhen } from "../../lib/dates";
 
@@ -13,13 +13,28 @@ export default function AgendaCard({ agenda: a, showType }) {
   ]
     .filter(Boolean)
     .join(" · ");
+  const color = a.type === "mis" && fmt?.color ? fmt.color : t.color;
+  const date = new Date(a.dateTime);
   return (
-    <ListCard
+    <Link
+      className="card row agcard tres-d"
       to={`/agenda/${a.id}`}
-      border={a.type === "mis" && fmt?.color ? fmt.color : t.color}
-      title={a.title}
-      subtitle={(tag ? tag + " · " : "") + agendaWhen(a)}
-      badge={`${(a.items || []).length} cantos`}
-    />
+      style={{
+        "--c": color,
+        ...(color === "var(--acc)" && { "--on": "var(--on-acc)" }),
+      }}
+    >
+      <span className="agdate" aria-hidden="true">
+        <b>{date.getDate()}</b>
+        <small>{date.toLocaleDateString("es", { month: "short" })}</small>
+      </span>
+      <span className="grow">
+        <b>{a.title}</b>
+        <span className="mu block">
+          {(tag ? tag + " · " : "") + agendaWhen(a)}
+        </span>
+      </span>
+      <span className="pill">{(a.items || []).length} cantos</span>
+    </Link>
   );
 }

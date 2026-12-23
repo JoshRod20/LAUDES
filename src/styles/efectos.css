@@ -1,0 +1,150 @@
+/* ===== Pulsación visible en todos los botones ===== */
+:is(.btn, .chip, .card, .songcard, .act, .x, .back, .segmented button) {
+  transition:
+    scale 0.35s cubic-bezier(0.3, 2.2, 0.5, 1),
+    filter 0.2s,
+    translate 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s,
+    color 0.2s;
+}
+:is(button:not(:disabled), a[href], [role="button"], summary):not(
+    nav#nav a
+  ):active {
+  scale: 0.93;
+  filter: brightness(0.85);
+  transition-duration: 0.05s;
+}
+:is(a.card, button.card:not(:disabled)):not(nav#nav a):active {
+  scale: 0.97;
+}
+
+/* ===== Filtros de Inicio ===== */
+.chips .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1.5px solid color-mix(in srgb, var(--c) 30%, var(--ln));
+  background: color-mix(in srgb, var(--c) 7%, var(--sf));
+}
+.chips .chip::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.chips .chip.on {
+  background: var(--c);
+  border-color: var(--c);
+  color: var(--on, #fff);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--c) 40%, transparent);
+}
+.chips .chip.on::before {
+  background: currentColor;
+}
+
+/* ===== Tarjetas de agenda ===== */
+.card.agcard {
+  gap: 14px;
+  padding: 12px;
+  border-radius: 18px;
+  text-decoration: none;
+  border-color: color-mix(in srgb, var(--c) 28%, var(--ln));
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--c) 12%, var(--sf)),
+    var(--sf) 65%
+  );
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--c) 14%, transparent);
+}
+.agdate {
+  flex: none;
+  width: 56px;
+  padding: 7px 0;
+  border-radius: 13px;
+  text-align: center;
+  background: var(--c);
+  color: var(--on, #fff);
+}
+.agdate b {
+  display: block;
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+.agdate small {
+  font-size: 0.78rem;
+}
+
+/* ===== Opcional: relieve 3D (añade la clase "tres-d") ===== */
+.tres-d {
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--c, var(--acc)) 60%, #000),
+    0 12px 18px rgba(0, 0, 0, 0.2) !important;
+}
+.tres-d:active {
+  translate: 0 5px;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--c, var(--acc)) 60%, #000),
+    0 3px 6px rgba(0, 0, 0, 0.2) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(button, a, [role="button"], summary):not(nav#nav a):active {
+    scale: 1;
+  }
+}
+.card.agcard.tres-d {
+  margin-bottom: 18px;
+}
+/* ===== Tarjetas de agenda en 3D con brillo neón ===== */
+.card.agcard.tres-d {
+  --lado: color-mix(in srgb, var(--c) 60%, #000);
+  width: calc(100% - 7px);
+  margin-bottom: 18px;
+  background: linear-gradient(105deg,
+    color-mix(in srgb, var(--c) 28%, var(--sf)), var(--sf) 75%);
+  box-shadow:
+    1px 1px 0 var(--lado), 2px 2px 0 var(--lado), 3px 3px 0 var(--lado),
+    4px 4px 0 var(--lado), 5px 5px 0 var(--lado), 6px 6px 0 var(--lado),
+    7px 7px 0 var(--lado),
+    10px 12px 24px color-mix(in srgb, var(--c) 65%, transparent),
+    0 0 18px color-mix(in srgb, var(--c) 45%, transparent) !important;
+}
+.card.agcard.tres-d:active {
+  translate: 5px 5px;
+  box-shadow:
+    1px 1px 0 var(--lado), 2px 2px 0 var(--lado),
+    3px 4px 12px color-mix(in srgb, var(--c) 55%, transparent),
+    0 0 12px color-mix(in srgb, var(--c) 40%, transparent) !important;
+}
+
+/* ===== Tarjetas del cancionero en 3D con brillo ===== */
+.card.cat {
+  --lado: color-mix(in srgb, var(--c) 60%, #000);
+  width: calc(100% - 7px);
+  margin-bottom: 18px;
+  border-radius: 18px;
+  border-color: color-mix(in srgb, var(--c) 45%, var(--ln));
+  box-shadow:
+    1px 1px 0 var(--lado), 2px 2px 0 var(--lado), 3px 3px 0 var(--lado),
+    4px 4px 0 var(--lado), 5px 5px 0 var(--lado), 6px 6px 0 var(--lado),
+    10px 12px 22px color-mix(in srgb, var(--c) 55%, transparent),
+    0 0 16px color-mix(in srgb, var(--c) 35%, transparent);
+}
+.card.cat:not(.sel) {
+  background: linear-gradient(105deg,
+    color-mix(in srgb, var(--c) 26%, var(--sf)), var(--sf) 70%);
+}
+.card.cat.cover .pill {
+  background: color-mix(in srgb, var(--c) 14%, var(--sf));
+  border-color: color-mix(in srgb, var(--c) 40%, var(--ln));
+  color: var(--tx);
+}
+a.card.cat:active, button.card.cat:not(:disabled):active {
+  translate: 4px 4px;
+  box-shadow:
+    1px 1px 0 var(--lado), 2px 2px 0 var(--lado),
+    3px 4px 10px color-mix(in srgb, var(--c) 50%, transparent);
+}
