@@ -64,6 +64,26 @@ html.nieve .segmented::after {
     left top / 80px 8.5px repeat-x;
 }
 
+/* Canto en pantalla completa o en vista previa: sin copos ni Reyes */
+body:has(.fsview, .sheet.preview) :is(.copos, .reyes) {
+  visibility: hidden;
+}
+
+/* Espacio para la caravana, solo encima del elemento donde camina */
+html.nieve .page .con-reyes {
+  margin-top: 38px;
+}
+html.nieve .page main > input.con-reyes {
+  margin-top: 24px;
+}
+/* Inicio: el espacio va bajo el título, así las tarjetas vecinas no se desalinean */
+html.nieve .page .home-main h2:has(+ .con-reyes) {
+  margin-bottom: 38px;
+}
+html.nieve .page .home-main h2 + .con-reyes {
+  margin-top: 0;
+}
+
 /* Los Reyes Magos (components/navidad/Reyes.jsx) */
 .reyes {
   position: absolute;

@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Reyes from "./Reyes";
 
-/** Los copos caen en todas las pantallas; en estas las tarjetas no acumulan nieve (Ajustes y Panel). */
+/** En los cantos (ver, crear, editar y tono en la agenda) no hay nada de nieve. */
+const SIN_NIEVE = /\/canto(\/|$)/;
+
+/** Los copos caen en las demás pantallas; en estas las tarjetas no acumulan nieve (Ajustes y Panel). */
 const SOLO_COPOS = /^\/(ajustes|admin\/estadisticas)/;
 
 /**
@@ -49,8 +52,8 @@ export default function Nieve() {
   const { pathname } = useLocation();
   const [temporada, setTemporada] = useState(() => prueba || esNavidad());
   const ref = useRef(null);
-  const activa = temporada;
-  const acumulada = temporada && !SOLO_COPOS.test(pathname);
+  const activa = temporada && !SIN_NIEVE.test(pathname);
+  const acumulada = activa && !SOLO_COPOS.test(pathname);
 
   // Si la app queda abierta, revisa la fecha cada hora y al volver a ella
   useEffect(() => {

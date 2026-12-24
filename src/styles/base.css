@@ -13,7 +13,8 @@ body {
 #root {
   max-width: 480px;
   margin: 0 auto;
-  min-height: 100vh;
+  min-height: 100vh; /* respaldo para navegadores antiguos */
+  min-height: 100dvh; /* alto realmente visible en el celular */
   padding-bottom: 84px;
 }
 main {

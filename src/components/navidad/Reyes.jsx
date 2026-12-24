@@ -35,20 +35,41 @@ function Rey({ manto, regalo, retraso }) {
   );
 }
 
-/** Los Reyes Magos caminando sobre la nieve de la primera tarjeta, hacia el Niño Dios. */
+/** Los Reyes Magos caminando sobre la nieve, hacia el Niño Dios. */
 export default function Reyes() {
   const ref = useRef(null);
 
-  // Sigue a la primera tarjeta de la pantalla (también al hacer scroll o cambiar de pantalla)
+  // Sigue a su elemento (también al hacer scroll o cambiar de pantalla)
   useEffect(() => {
     let frame;
+    let anterior;
     const seguir = () => {
       const el = ref.current;
-      const card = document.querySelector(".page .card, .page .songcard");
+      // Dónde camina: Cancionero → buscador, Inicio → primera agenda, resto → primera tarjeta
+      const card =
+        document.querySelector(
+          '.page main > input[placeholder^="Buscar por nombre"]',
+        ) ||
+        document.querySelector(
+          ".page .home-main section .card, .page .home-main section .empty",
+        ) ||
+        document.querySelector(".page .card, .page .songcard");
+      // El espacio para la caravana se abre solo encima de ese elemento
+      if (card !== anterior) {
+        anterior?.classList.remove("con-reyes");
+        anterior = card;
+      }
+      card?.classList.add("con-reyes");
       if (el) {
         const r = card?.getBoundingClientRect();
         el.style.display = r && r.width > 220 ? "block" : "none";
         if (r) {
+          // Lo que quede detrás del encabezado se recorta: nunca pasan por encima
+          const tope =
+            document.querySelector(".page header.top")?.getBoundingClientRect()
+              .bottom ?? 0;
+          const corte = Math.min(Math.max(tope - (r.top - 38), 0), 40);
+          el.style.clipPath = `inset(${corte}px 0 0 0)`;
           el.style.width = `${r.width}px`;
           el.style.transform = `translate(${r.left + window.scrollX}px, ${r.top + window.scrollY - 38}px)`;
         }
@@ -56,7 +77,10 @@ export default function Reyes() {
       frame = requestAnimationFrame(seguir);
     };
     seguir();
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      anterior?.classList.remove("con-reyes");
+    };
   }, []);
 
   return createPortal(
