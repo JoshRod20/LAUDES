@@ -402,24 +402,24 @@ function PartPicker({ agenda, part, mix, picked, setPicked, many, setMany }) {
           </div>
         </>
       )}
-      {!fixed && !board && (
-        <Field
+            {!fixed && !board && (
+        <SelectSheet
           label={
             part === "ad" ? "Momento de la exposición" : "Momento de la misa"
           }
-          as="select"
           value={f.moment}
           onChange={(e) => setMoment(e.target.value)}
+          numbered
         >
           <option value="" disabled>
             Elige el momento
           </option>
           {options.map((m) => (
             <option key={m} value={m}>
-                {momentLabel(m)}
-              </option>
+              {momentLabel(m)}
+            </option>
           ))}
-        </Field>
+        </SelectSheet>
       )}
       {board ? (
         <MomentBoard

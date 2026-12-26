@@ -11,6 +11,7 @@ import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
 import useNow from "../hooks/useNow";
 import { groupOf } from "../lib/agenda";
+import useDragScroll from "../hooks/useDragScroll";
 import { isFuture, isPast } from "../lib/dates";
 import { sortEvents } from "../lib/events";
 
@@ -23,6 +24,7 @@ export default function HomePage() {
   const { agendas, agendasLoading, events, pending, markSeen } = useData();
   const { isAdmin, known } = useAuth();
   const [f, setF] = useState("all");
+    const deslizar = useDragScroll();
   useNow(); // reevalúa cada minuto: al cumplirse 24 h la agenda pasa al historial
 
   // Avisos visibles en esta visita a Inicio: se quitan con la X, al cambiar de pantalla o al refrescar.
@@ -96,7 +98,7 @@ export default function HomePage() {
               </Button>
             )}
             <div className="filtros">
-              <div className="chips">
+              <div className="chips" ref={deslizar}>
                 {FILTERS.map((k, i) => (
                   <button
                     key={k}

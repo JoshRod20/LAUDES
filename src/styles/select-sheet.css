@@ -30,7 +30,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ss-value.empty {
+.ss-value.ss-none {
   color: var(--mu);
   font-weight: 400;
 }
@@ -164,4 +164,9 @@
   .ss-pair .ss-mark {
     display: none;
   }
+}
+/* Encabezado de grupo, como en el Cancionero */
+.ss-group {
+  margin: 10px 6px 6px;
+  font-size: 0.95rem;
 }

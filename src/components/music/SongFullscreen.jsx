@@ -1,5 +1,5 @@
 import { momentLabel } from "../../config/constants";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import useNotation from "../../hooks/useNotation";
 import { capoText, keyName } from "../../lib/music";
@@ -47,6 +47,12 @@ export default function SongFullscreen({
   const body = useRef(null);
   const touch = useRef(null);
   const capoLabel = capoText(song, capo);
+  const [aviso, setAviso] = useState(true); // aviso de abajo, solo unos segundos
+
+  useEffect(() => {
+    const id = setTimeout(() => setAviso(false), 3500);
+    return () => clearTimeout(id);
+  }, []);
 
   // El fondo no se desplaza mientras está abierta; el foco pasa a la ventana
   useEffect(() => {
@@ -175,6 +181,12 @@ export default function SongFullscreen({
           twoColumns={view.two}
         />
       </div>
+
+      {aviso && (
+        <p className={`fs-aviso${total > 1 ? " with-nav" : ""}`} role="status">
+          <span aria-hidden="true">♪</span> Pantalla completa · toca ✕ para salir
+        </p>
+      )}
 
       <AutoScroll
         key={`${song.id}-${pos}`}

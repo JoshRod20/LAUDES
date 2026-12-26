@@ -18,6 +18,7 @@ import useNotation from "../hooks/useNotation";
 import useSongView from "../hooks/useSongView";
 import { playlistOf } from "../lib/agenda";
 import { mediaOf } from "../lib/media";
+import MediaButtons from "../components/music/MediaButtons";
 import {
   capoOf,
   capoText,
@@ -57,15 +58,8 @@ export default function SongPage() {
       },
       { replace: true },
     );
-  const openFs = () => {
-    setFs(true);
-    // Donde el navegador lo permite, además ocupa toda la pantalla del dispositivo
-    try {
-      document.documentElement.requestFullscreen?.()?.catch?.(() => {});
-    } catch {
-      /* la vista de pantalla completa de la app es suficiente */
-    }
-  };
+  // Sin la pantalla completa del navegador: así no sale su aviso arriba
+  const openFs = () => setFs(true);
   const closeFs = () => {
     setFs(false);
     if (document.fullscreenElement)
@@ -158,9 +152,6 @@ export default function SongPage() {
       <Transposer
         song={song}
         current={current}
-        media={sources}
-        openId={playing?.id}
-        onMedia={(id) => setOpenId((cur) => (cur === id ? null : id))}
         onFullscreen={openFs}
         onChange={(key) =>
           setParams(
@@ -172,7 +163,53 @@ export default function SongPage() {
             { replace: true },
           )
         }
-      />
+      >
+        <NotationToggle
+          before={
+            <MediaButtons
+              media={sources}
+              openId={playing?.id}
+              onMedia={(id) => setOpenId((cur) => (cur === id ? null : id))}
+            />
+          }
+        >
+          <div
+            className="notation-seg"
+            role="group"
+            aria-label="Tamaño de la letra"
+          >
+            <button
+              type="button"
+              onClick={view.smaller}
+              disabled={!view.canSmaller}
+              aria-label="Letra más pequeña"
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              onClick={view.bigger}
+              disabled={!view.canBigger}
+              aria-label="Letra más grande"
+            >
+              A+
+            </button>
+          </div>
+          <button
+            type="button"
+            className="cols-btn"
+            onClick={view.toggleTwo}
+            aria-pressed={view.two}
+            aria-label="Ver en dos columnas"
+            title="Dos columnas"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <rect x="4" y="4" width="16" height="16" rx="2.5" />
+              <path d="M12 4v16" />
+            </svg>
+          </button>
+        </NotationToggle>
+      </Transposer>
 
       {playing && (
         <MediaPlayer
@@ -182,44 +219,6 @@ export default function SongPage() {
           onClose={() => setOpenId(null)}
         />
       )}
-
-      <NotationToggle>
-        <div
-          className="notation-seg"
-          role="group"
-          aria-label="Tamaño de la letra"
-        >
-          <button
-            type="button"
-            onClick={view.smaller}
-            disabled={!view.canSmaller}
-            aria-label="Letra más pequeña"
-          >
-            A−
-          </button>
-          <button
-            type="button"
-            onClick={view.bigger}
-            disabled={!view.canBigger}
-            aria-label="Letra más grande"
-          >
-            A+
-          </button>
-        </div>
-        <button
-          type="button"
-          className="cols-btn"
-          onClick={view.toggleTwo}
-          aria-pressed={view.two}
-          aria-label="Ver en dos columnas"
-          title="Dos columnas"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <rect x="4" y="4" width="16" height="16" rx="2.5" />
-            <path d="M12 4v16" />
-          </svg>
-        </button>
-      </NotationToggle>
 
       {capo > 0 && <p className="capo-info">{capoText(song, capo)}</p>}
 

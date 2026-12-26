@@ -1,0 +1,149 @@
+/* Tarjeta de herramientas del canto: tono arriba; audio, cifrado, letra y columnas abajo */
+.tools.tcard {
+  gap: 8px;
+  border-radius: 20px;
+  width: 100%;
+  container-type: inline-size;
+}
+.tcard .tstep {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--acc) 12%, var(--sf));
+}
+.tcard .tstep button,
+.tcard .tbtn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: var(--tx);
+}
+.tcard .tstep button {
+  background: var(--sf);
+}
+.tcard .tbtn {
+  background: color-mix(in srgb, var(--acc) 12%, var(--sf));
+}
+.tcard .trow {
+  flex-basis: 100%;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--ln);
+}
+.tcard .notation {
+  justify-content: center; /* siempre juntos y centrados, haya o no audios */
+  gap: 8px;
+  margin: 0;
+}
+.tcard .notation .notation-seg {
+  padding: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--acc) 12%, var(--sf));
+}
+.tcard .notation .notation-seg button {
+  width: auto;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tx);
+  font: 700 0.9rem Figtree, sans-serif;
+}
+.tcard .notation .notation-seg button.on {
+  background: var(--acc);
+  color: var(--on-acc, #fff);
+}
+.tcard .notation .media-btn,
+.tcard .notation .cols-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--acc) 12%, var(--sf));
+  color: var(--tx);
+}
+.tcard .notation .media-btn svg,
+.tcard .notation .cols-btn svg {
+  display: block;
+}
+.tcard .notation .media-btn[aria-pressed="true"],
+.tcard .notation .cols-btn[aria-pressed="true"] {
+  background: var(--acc);
+  color: var(--on-acc, #fff);
+}
+/* Audio y video juntos */
+.tcard .notation .media-btn + .media-btn {
+  margin-left: -2px;
+}
+
+@media (max-width: 389px) {
+  .tcard .notation {
+    gap: 4px;
+  }
+  .tcard .notation .notation-seg button {
+    min-width: 34px;
+    padding: 0 4px;
+  }
+  .tcard .notation .media-btn,
+  .tcard .notation .cols-btn {
+    width: 40px;
+  }
+}
+@media (max-width: 340px) {
+  .tcard .notation {
+    gap: 3px;
+  }
+  .tcard .notation .notation-seg button {
+    min-width: 30px;
+  }
+  .tcard .notation .media-btn,
+  .tcard .notation .cols-btn {
+    width: 34px;
+  }
+}
+
+/* Computadora: si la tarjeta es ancha, todo cabe en una sola fila */
+@container (min-width: 660px) {
+  .tcard .trow {
+    flex: 0 0 auto;
+    padding: 0 0 0 10px;
+    border-top: 0;
+    border-left: 1px solid var(--ln);
+  }
+}
+
+/* Sin audios: algo juntos y centrados */
+.tcard .notation:not(:has(.media-btn)) {
+  justify-content: center;
+  gap: 12px;
+}
+/* Con audios: se reparten para cubrir la fila, sin separarse demasiado */
+.tcard .notation:has(.media-btn) {
+  justify-content: space-between;
+  max-width: 420px;
+  margin-inline: auto;
+}
+/* Con un solo audio: centrado con el resto, con un espacio intermedio */
+.tcard .notation:has(.media-btn):not(:has(.media-btn ~ .media-btn)) {
+  justify-content: center;
+  gap: 12px;
+}
+/* La tarjeta se desplaza con la página, no se queda fija arriba */
+.tools.tcard {
+  position: static;
+}

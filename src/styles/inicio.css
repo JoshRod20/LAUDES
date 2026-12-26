@@ -172,11 +172,25 @@
   }
 }
 
-/* Desde 600 px los filtros no se deslizan (pasan a otra línea): sin sombra lateral */
+/* ---------- Pantallas grandes: una sola línea que se desliza, como en el celular ---------- */
 @media (min-width: 600px) {
-  .home .home-bar .filtros::before,
-  .home .home-bar .filtros::after {
-    display: none;
+  .home .home-main,
+  .home .home-bar {
+    min-width: 0;
+  }
+  .home .home-bar .filtros {
+    flex: 1;
+  }
+  .home .home-bar .filtros .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 8px var(--borde);
+    cursor: grab;
+    user-select: none;
+  }
+  .home .filtros .chips .chip {
+    flex: none;
+    white-space: nowrap;
   }
 }
 

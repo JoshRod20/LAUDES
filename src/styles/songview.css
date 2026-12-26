@@ -227,3 +227,118 @@
     display: none !important;
   }
 }
+/* ---------- Audio y video, en la misma fila que el cifrado ---------- */
+.notation {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.notation .notation-seg button {
+  padding: 0 11px;
+}
+.notation .notation-seg button:has(svg) {
+  display: grid;
+  place-items: center;
+}
+.notation .media-one {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--ln);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mu);
+  cursor: pointer;
+}
+.notation .media-one.on {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--on-acc, #fff);
+}
+
+/* Celulares muy angostos */
+@media (max-width: 340px) {
+  .notation {
+    gap: 3px;
+  }
+  .notation .notation-seg button {
+    padding: 0 8px;
+  }
+}
+/* ---------- Aviso al entrar en pantalla completa: abajo y se va solo ---------- */
+.fs-aviso {
+  position: absolute;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  translate: -50% 0;
+  width: 70%;
+  box-sizing: border-box;
+  white-space: nowrap;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--acc) 70%, #000);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  z-index: 8;
+  animation: fs-aviso 3.5s ease forwards;
+}
+.fs-aviso.with-nav {
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+@keyframes fs-aviso {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  10%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* Barra que se llena mientras el aviso está visible */
+.fs-aviso {
+  overflow: hidden;
+}
+.fs-aviso::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 4px;
+  background: #fff;
+  transform-origin: left;
+  animation: fs-barra 3.5s linear forwards;
+}
+@keyframes fs-barra {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+/* ---------- Final del canto: sin espacios repetidos ---------- */
+.autoscroll-space {
+  height: 40px; /* lo justo para el botón flotante */
+}
+/* Desde una agenda ya está el espacio de anterior / siguiente */
+.autoscroll-space:has(~ .songnav-space) {
+  display: none;
+}
+.shell main:has(> .lyr) {
+  padding-bottom: 0;
+}

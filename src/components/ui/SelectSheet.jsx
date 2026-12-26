@@ -2,6 +2,7 @@ import { Children, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LITURGICAL } from "../../config/constants";
 import { useData } from "../../context/DataContext";
+import { isOther } from "../../lib/category";
 import { norm } from "../../lib/text";
 import "../../styles/select-sheet.css";
 
@@ -42,6 +43,8 @@ const FolderIcon = () => (
  * Reemplaza a un <select> de tiempos o subcarpetas: abre una hoja con el estilo de la app.
  * Se usa igual que <Field as="select">: recibe <option> y llama onChange({ target: { value } }).
  * El color del tiempo y la cantidad de cantos se toman solos de los datos.
+ * Las carpetas salen como en el Cancionero: al final, las de "Otras categorías".
+ * Con `numbered` (momentos) cada opción muestra su número de orden.
  */
 export default function SelectSheet({
   label,
@@ -49,6 +52,7 @@ export default function SelectSheet({
   value,
   onChange,
   children,
+  numbered,
 }) {
   const { categories, songs } = useData();
   const [open, setOpen] = useState(false);
@@ -73,12 +77,21 @@ export default function SelectSheet({
         : null;
     return {
       color: cat?.color || season?.color || parent?.color,
+      other: isOther(cat),
       isSub, // las subcarpetas llevan icono de carpeta, con el color de su tiempo
       detail: n === null ? "" : n === 1 ? "1 canto" : `${n} cantos`,
     };
   };
 
   const mark = (id) => {
+    if (numbered) {
+      const i = options.filter((o) => !o.disabled).findIndex((o) => o.value === id);
+      return (
+        <span className="ss-mark" aria-hidden="true">
+          <b>{i < 0 ? "♪" : i + 1}</b>
+        </span>
+      );
+    }
     const { color, isSub } = info(id);
     return (
       <span
@@ -110,7 +123,7 @@ export default function SelectSheet({
       >
         {mark(current?.value)}
         <span
-          className={`ss-value${current && !current.disabled ? "" : " empty"}`}
+          className={`ss-value${current && !current.disabled ? "" : " ss-none"}`}
         >
           {current?.label || "Elegir"}
         </span>
@@ -143,7 +156,10 @@ function Sheet({ title, options, value, info, mark, onPick, onClose }) {
   const list = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
-  const shown = options.filter((o) => norm(o.label).includes(norm(q)));
+  const found = options.filter((o) => norm(o.label).includes(norm(q)));
+  const isExtra = (o) => !!info(o.value).other;
+  const shown = [...found.filter((o) => !isExtra(o)), ...found.filter(isExtra)];
+  const firstExtra = shown.find(isExtra);
 
   useEffect(() => {
     // En captura: Escape cierra solo esta hoja, no la que esté debajo
@@ -204,6 +220,9 @@ function Sheet({ title, options, value, info, mark, onPick, onClose }) {
             const selected = o.value === value;
             return (
               <li key={o.value}>
+                {o === firstExtra && (
+                  <h4 className="ss-group">Otras categorías</h4>
+                )}
                 <button
                   type="button"
                   className="ss-opt"
